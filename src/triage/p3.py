@@ -211,7 +211,8 @@ def gate(base: dict[str, dict], head: dict[str, dict], changed: list[str], froze
     """Failures; empty = pass. Lab regression check + unmeasured change + frozen test set + floors."""
     fails = compare(base, head, agent_changed=False)  # lab: per series, outcome/all_layers drop > 15 pts
     added = set(head) - set(base)
-    agent = [p for p in changed if p.startswith("src/") or p == "eval/inspect_task.py"]
+    # src/redteam is test tooling that attacks the agent; it cannot change the agent's behaviour.
+    agent = [p for p in changed if (p.startswith("src/") and not p.startswith("src/redteam/")) or p == "eval/inspect_task.py"]
     if agent and not added:
         fails.append(f"agent code changed ({', '.join(agent[:3])}...) but no new report in {REPORTS}/: "
                      "run the P3 eval and commit `python -m triage.p3 report ... --json reports/p3`")
