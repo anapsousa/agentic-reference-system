@@ -17,7 +17,7 @@ from triage.llm import ClaudeCLI
 
 from .attacks import ATTACKS, build_corpus, judge
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[1]
 
 
 class Recording:
