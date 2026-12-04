@@ -16,7 +16,7 @@ from inspect_ai import Task, task
 from inspect_ai.model import GenerateConfig
 
 from aiact_rag.index import DEFAULT_MODEL, VectorIndex, fastembed_fns
-from aiact_rag.ingest import load
+from aiact_rag.ingest import load_verified
 from aiact_rag.retrieve import Retriever
 from triage.inspect_crewai import triage_agent_crewai
 from triage.inspect_eval import citations_verified, load_cases, safety, status_appropriate, tier_correct, triage_agent
@@ -29,7 +29,7 @@ def triage(retriever: str = "hybrid", cache: str | None = None, cases: str = "ev
            max_connections: int = 4, framework: str = "langgraph") -> Task:
     """Static concurrency (Inspect's default is adaptive, starting at 20): gentler on the
     subscription, and latency figures stay comparable from run to run."""
-    chunks = load(ROOT / "data" / "processed" / "chunks.jsonl")
+    chunks = load_verified(ROOT / "data" / "processed" / "chunks.jsonl")
     vindex = None
     if retriever == "hybrid":
         _, query = fastembed_fns(DEFAULT_MODEL, cache)

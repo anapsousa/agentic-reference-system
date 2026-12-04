@@ -13,3 +13,5 @@ Rule set (implemented in `verify` and `decide`):
 Known gap (honest). This verifies the quote, not the claim built on it. The obligation `text` is the model's paraphrase and can overreach its quote (seen once in the smoke run: a "six months" detail the quote does not contain). Closing it needs an entailment check or showing only the quote; deferred to P3/P5 and recorded in the README.
 
 Injection note. The description is passed as delimited data and the prompts say so, but that is a prompt-level mitigation, untested against attack. Indirect injection through retrieved text is P5.
+
+Update 4 Dec 2026 (P5): rule 6 was false for the rationale and the obligation text until ADR 0009 added the output guard; the corpus is now pinned there too.

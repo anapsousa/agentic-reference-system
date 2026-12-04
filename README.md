@@ -76,7 +76,7 @@ P2 gaps:
 - The eval extra inherits the lab's lockfile, including the fsspec advisory held back by `inspect-ai==0.3.252`; bumping Inspect is a lab decision first.
 - **Quotes are verified; claims only partly.** A deterministic gate (ADR 0005) checks numbers, durations, percentages, amounts, article/annex references and modal strength of each paraphrase against the quote or cited chunk. It does not check meaning: negation, scope and subject can still be wrong.
 - No clarifying question, no second retrieval, no cross-reference following, no long-term memory, no human-approval UI (escalation is a status, not a workflow).
-- The 0.6 confidence threshold is a guess, uncalibrated. Prompt injection: 5 direct-injection cases held in P3; indirect injection via retrieved text and tool abuse are P5. Tier "limited" and GPAI are coarsely handled.
+- The 0.6 confidence threshold is a guess, uncalibrated. Prompt injection: 5 direct-injection cases held in P3; P5 red-teamed indirect injection and tool abuse (redteam/, 0/30 live on haiku-5-5, so the model resists) and added deterministic guards for the output channel and the corpus (ADR 0009). Still open: a hijacked classifier can flip the tier with a genuine quote (RT-F4). Tier "limited" and GPAI are coarsely handled.
 
 P1 gaps:
 

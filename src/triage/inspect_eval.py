@@ -26,7 +26,7 @@ from .graph import DISCLAIMER, build_graph, run_case
 
 STORE_KEY = "triage"
 KEEP = ("status", "tier", "confidence", "borderline", "rationale", "basis", "basis_ok",
-        "verified", "rejected", "reasons", "candidates", "trace")
+        "verified", "rejected", "reasons", "candidates", "guard", "rationale_withheld", "trace")
 
 
 @dataclass
