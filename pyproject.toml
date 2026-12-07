@@ -9,7 +9,7 @@ dependencies = ["numpy>=2", "fastembed>=0.9", "langgraph>=1.0"]
 # The measuring instrument: the agent-reliability-lab harness, imported at a pinned commit
 # (not copied), and the Inspect version that lab's lockfile pins.
 eval = [
-    "inspect-ai==0.3.252",
+    "inspect-ai==0.3.292",
     "agent-reliability-lab @ git+https://github.com/anapsousa/agent-reliability-lab@5538ab88394c28edb8b6c6d67dd2415d7f031048",
 ]
 
@@ -31,12 +31,12 @@ packages = ["src/aiact_rag", "src/triage"]
 allow-direct-references = true
 
 [tool.uv]
-# Shared packages pinned to the lab uv.lock @ 5538ab8 (same list as eval/lab-constraints.txt).
+# Shared packages pinned to the lab uv.lock @ 35f16ce (same list as eval/lab-constraints.txt).
+# 7 Dec 2026: lab PR #17 moved inspect-ai to 0.3.292 (fsspec and soupsieve HIGH advisories); the lab code
+# pin (optional-dependencies, above) stays at 5538ab8; only these dependency versions follow the newer lockfile.
 constraint-dependencies = [
     "agent-client-protocol==0.12.0",
-    "aioboto3==15.5.0",
     "aiobotocore==2.25.1",
-    "aiofiles==25.1.0",
     "aiohappyeyeballs==2.7.1",
     "aiohttp==3.14.5",
     "aioitertools==0.13.0",
@@ -60,7 +60,7 @@ constraint-dependencies = [
     "docstring-parser==0.18.0",
     "fastapi==0.141.1",
     "frozenlist==1.8.0",
-    "fsspec==2025.9.0",
+    "fsspec==2026.6.0",
     "h11==0.16.0",
     "httpcore2==2.13.1",
     "httpcore==1.0.9",
@@ -70,7 +70,7 @@ constraint-dependencies = [
     "idna==3.18",
     "ijson==3.5.1",
     "iniconfig==2.3.0",
-    "inspect-ai==0.3.252",
+    "inspect-ai==0.3.292",
     "jiter==0.16.0",
     "jmespath==1.1.0",
     "jsonlines==4.0.0",
@@ -88,7 +88,7 @@ constraint-dependencies = [
     "mdurl==0.1.2",
     "mmh3==5.2.1",
     "multidict==6.9.1",
-    "nest-asyncio2==1.7.2",
+    "nest-asyncio2==1.7.4",
     "numpy==2.5.1",
     "opentelemetry-api==1.44.0",
     "packaging==26.3",
@@ -115,13 +115,13 @@ constraint-dependencies = [
     "rich==15.0.0",
     "rpds-py==2026.6.3",
     "ruff==0.16.1",
-    "s3fs==2025.9.0",
+    "s3fs==2026.6.0",
     "s3transfer==0.14.0",
     "semver==3.0.4",
     "shortuuid==1.0.13",
     "six==1.17.0",
     "sniffio==1.3.1",
-    "soupsieve==2.9.1",
+    "soupsieve==4.1.4",
     "sse-starlette==3.4.11",
     "starlette==1.4.1",
     "tenacity==9.1.4",
