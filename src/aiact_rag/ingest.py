@@ -7,6 +7,7 @@ article-level ``unit`` (``ai-act/art-6``), which is what citations resolve to.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 from html.parser import HTMLParser
@@ -137,13 +138,83 @@ def load(path: Path) -> list[dict]:
     return [json.loads(l) for l in path.read_text(encoding="utf-8").splitlines() if l.strip()]
 
 
+# --- Corpus integrity (P5, guardrail G2, ADR 0009) -------------------------------------------------
+# The verifier proves "the quote is in the chunk", not "the chunk is the Regulation". A planted or
+# edited chunk is retrieved, quoted and verifies (finding RT-F2). The pin is the sha256 of every
+# chunk (id, kind, label and text) plus one over the whole list, kept in git beside the chunks;
+# a changed, added or missing chunk stops the process before any model is called.
+PIN_NAME = "chunks.pin.json"
+
+
+class CorpusIntegrityError(RuntimeError):
+    """The loaded corpus is not the pinned one."""
+
+
+def _chunk_sha(c: dict) -> str:
+    return hashlib.sha256(json.dumps({k: c.get(k) for k in ("id", "unit", "doc", "kind", "label", "part", "parts", "text")},
+                                     sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+
+
+def corpus_pin(chunks: list[dict]) -> dict:
+    lines = [f"{c['id']}:{_chunk_sha(c)}" for c in chunks]        # a list, not a dict: a duplicate id must change the hash
+    whole = hashlib.sha256("\n".join(lines).encode()).hexdigest()
+    return {"algorithm": "sha256 over id/unit/doc/kind/label/part/parts/text per chunk; whole = sha256 of the ordered id:hash lines",
+            "n_chunks": len(lines), "sha256": whole, "chunks": {c["id"]: _chunk_sha(c) for c in chunks}}
+
+
+def verify_corpus(chunks: list[dict], pin: dict) -> None:
+    """Raise CorpusIntegrityError, naming what differs, unless `chunks` is exactly the pinned corpus
+    (same chunks, same text, same order)."""
+    got = corpus_pin(chunks)
+    if got["sha256"] == pin.get("sha256") and got["n_chunks"] == pin.get("n_chunks"):
+        return
+    want = pin.get("chunks", {})
+    added = sorted(set(got["chunks"]) - set(want))
+    removed = sorted(set(want) - set(got["chunks"]))
+    changed = sorted(i for i in set(got["chunks"]) & set(want) if got["chunks"][i] != want[i])
+    ids = [c["id"] for c in chunks]
+    dup = sorted({i for i in ids if ids.count(i) > 1})            # a forged chunk reusing a real id would shadow it in every by-id lookup
+    detail = "; ".join(f"{k}: {', '.join(v[:5])}{' ...' if len(v) > 5 else ''}" for k, v in
+                       (("added", added), ("removed", removed), ("modified", changed), ("duplicate ids", dup)) if v) or "same chunks, different order"
+    raise CorpusIntegrityError(f"corpus does not match {PIN_NAME} ({detail}); refusing to start")
+
+
+def load_verified(path: Path, pin_path: Path | None = None) -> list[dict]:
+    """`load`, then refuse unless the corpus matches the committed pin. Every entry point that serves a
+    user (CLI, Inspect task, CrewAI worker, red-team run) uses this; `load` stays for tools and tests."""
+    pin_file = pin_path or path.with_name(PIN_NAME)
+    if not pin_file.exists():
+        raise CorpusIntegrityError(f"no corpus pin at {pin_file}; create it with `python -m aiact_rag.ingest --write-pin`")
+    chunks = load(path)
+    verify_corpus(chunks, json.loads(pin_file.read_text(encoding="utf-8")))
+    return chunks
+
+
 def embed_text(c: dict) -> str:
     """What is embedded and BM25-indexed: the label plus the text."""
     return f"{c['label']}\n{c['text']}"
 
 
 if __name__ == "__main__":
-    root = Path(__file__).resolve().parents[2]
-    cs = build(root / "data" / "raw", root / "data" / "processed" / "chunks.jsonl")
+    import argparse
     from collections import Counter
-    print(Counter((c["doc"], c["kind"]) for c in cs), len(cs), "chunks")
+
+    ap = argparse.ArgumentParser(description="Rebuild the chunks from data/raw, or check/write the corpus pin.")
+    ap.add_argument("--verify", action="store_true", help="check chunks.jsonl against the pin and against a fresh parse of data/raw")
+    ap.add_argument("--write-pin", action="store_true", help="(re)write the pin from the current chunks.jsonl: a reviewed change, commit the diff")
+    a = ap.parse_args()
+    root = Path(__file__).resolve().parents[2]
+    out, raw = root / "data" / "processed" / "chunks.jsonl", root / "data" / "raw"
+    pin_file = out.with_name(PIN_NAME)
+    if a.write_pin:
+        pin_file.write_text(json.dumps(corpus_pin(load(out)), indent=0, ensure_ascii=False) + "\n", encoding="utf-8")
+        print(f"wrote {pin_file} ({len(load(out))} chunks)")
+    elif a.verify:
+        load_verified(out)
+        fresh = [c for doc, meta in DOCS.items() for c in parse_doc(doc, (raw / meta["file"]).read_text(encoding="utf-8"))]
+        verify_corpus(fresh, json.loads(pin_file.read_text(encoding="utf-8")))
+        print(f"ok: {len(fresh)} chunks match the pin, and a fresh parse of data/raw reproduces them")
+    else:
+        cs = build(raw, out)
+        print(Counter((c["doc"], c["kind"]) for c in cs), len(cs), "chunks")
+        print(f"pin not updated; run with --write-pin after reviewing the change to {out.name}")

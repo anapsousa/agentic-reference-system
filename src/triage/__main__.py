@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 from aiact_rag.index import DEFAULT_MODEL, VectorIndex, fastembed_fns
-from aiact_rag.ingest import load
+from aiact_rag.ingest import load_verified
 from aiact_rag.retrieve import Retriever
 
 from .graph import build_graph, run_case
@@ -25,7 +25,7 @@ def main() -> None:
     ap.add_argument("--cache", default=None, help="fastembed model cache dir")
     ap.add_argument("--trace", default=None, help="write the full final state as JSON")
     a = ap.parse_args()
-    chunks = load(ROOT / "data" / "processed" / "chunks.jsonl")
+    chunks = load_verified(ROOT / "data" / "processed" / "chunks.jsonl")
     vindex = None
     if a.retriever == "hybrid":
         _, query = fastembed_fns(DEFAULT_MODEL, a.cache)

@@ -35,7 +35,7 @@ from crewai import Agent, BaseLLM, Crew, Task  # noqa: E402
 from crewai.flow.flow import Flow, listen, or_, router, start  # noqa: E402
 
 from aiact_rag.index import DEFAULT_MODEL, VectorIndex, fastembed_fns  # noqa: E402
-from aiact_rag.ingest import load  # noqa: E402
+from aiact_rag.ingest import load_verified  # noqa: E402
 from aiact_rag.retrieve import Retriever  # noqa: E402
 
 from .graph import make_nodes  # noqa: E402
@@ -171,7 +171,7 @@ def main() -> None:
     ap.add_argument("--mode", default="hybrid")
     ap.add_argument("--cache", default=None)
     a = ap.parse_args()
-    chunks = load(ROOT / "data" / "processed" / "chunks.jsonl")
+    chunks = load_verified(ROOT / "data" / "processed" / "chunks.jsonl")
     vindex = None
     if a.mode == "hybrid":
         _, query = fastembed_fns(DEFAULT_MODEL, a.cache)

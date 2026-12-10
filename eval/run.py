@@ -13,7 +13,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from aiact_rag.evaluate import KS, evaluate, load_gold  # noqa: E402
 from aiact_rag.index import DEFAULT_MODEL, VectorIndex, build_index, fastembed_fns  # noqa: E402
-from aiact_rag.ingest import load  # noqa: E402
+from aiact_rag.ingest import load_verified  # noqa: E402
 from aiact_rag.retrieve import Retriever  # noqa: E402
 
 
@@ -23,7 +23,7 @@ def main() -> None:
     ap.add_argument("--model", default=DEFAULT_MODEL)
     ap.add_argument("--cache", default=None, help="fastembed model cache dir")
     a = ap.parse_args()
-    chunks = load(ROOT / "data" / "processed" / "chunks.jsonl")
+    chunks = load_verified(ROOT / "data" / "processed" / "chunks.jsonl")
     gold = load_gold(ROOT / "eval" / "gold.jsonl")
     idx_dir = ROOT / "data" / "index"
     docs, query = fastembed_fns(a.model, a.cache)

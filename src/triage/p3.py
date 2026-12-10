@@ -202,7 +202,7 @@ def _git(*a: str) -> str:
 
 def reports_at(ref: str | None) -> dict[str, dict]:
     if ref is None:
-        return {p.name: json.loads(p.read_text(encoding="utf-8")) for p in (ROOT / REPORTS).glob("*.json")}
+        return {p.name: json.loads(p.read_text(encoding="utf-8")) for p in (ROOT / REPORTS).glob("*.json") if not p.name.startswith("._")}  # skip macOS AppleDouble files on the external volume
     names = _git("ls-tree", "--name-only", ref, f"{REPORTS}/").split()
     return {Path(n).name: json.loads(_git("show", f"{ref}:{n}")) for n in names if n.endswith(".json")}
 
