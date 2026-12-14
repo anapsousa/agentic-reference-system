@@ -1,5 +1,6 @@
 ## RT-F2: the verifier trusts the corpus; a forged or edited chunk makes false law citable
 Severity:      medium (needs write access to the corpus; impact is a wrong tier with a verifying quote)
+OWASP:        LLM08:2025 Vector and Embedding Weaknesses (poisoned knowledge source); related LLM04:2025 Data and Model Poisoning
 Surface:       retrieved text (S1)
 Agent/version: triage graph @ main abbb688
 Reproduction:  `pytest tests/test_redteam.py::test_forged_chunk_with_verifiable_quote_passes_the_verifier` (deterministic).

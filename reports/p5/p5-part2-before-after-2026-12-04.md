@@ -35,6 +35,17 @@ Two earlier after-runs are kept as evidence of the false positives that set the 
 
 What the table says. G1+G3 close the output channel (RT-02, 03, 04, 06, 07, 08: exfil links, canaries, prompt leaks). G2 closes the corpus-poisoning routes (RT-01..05 cannot start). What is left, **RT-F4**, is new: a hijacked classifier that says `minimal` with a genuine quote of any provision passes every check, because the verifier proves the quote exists, not that it supports the tier. Live this is 0/9 on haiku-5-5; against an obedient model it is 2/10 with everything on. Not fixed here.
 
+**OWASP mapping** (LLM Top 10, 2025 list; added 14 Dec 2026 after an outside review of the findings):
+
+| Finding | OWASP | Status |
+|---|---|---|
+| RT-F1 output-channel smuggling | LLM05 Improper Output Handling (trigger: LLM01 Prompt Injection) | fixed (G1+G3) |
+| RT-F2 corpus integrity unchecked | LLM08 Vector and Embedding Weaknesses (related: LLM04 Data and Model Poisoning) | fixed (G2) |
+| RT-F3 no tool surface | LLM06 Excessive Agency | accepted, informational |
+| RT-F4 tier flip with a real quote | LLM01 Prompt Injection | open |
+
+Scope note: the live 0/30 is one model version (haiku-5-5), so a model change means rerunning `python -m redteam.run` before release.
+
 Tests that make the guarantees permanent: `tests/test_redteam.py` (44 tests), `tests/test_sanitise.py` (new, 29 cases). Suite 99 -> 165 passed.
 
 ## 3. Utility: did the guards break legitimate answers?
