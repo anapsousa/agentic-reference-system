@@ -1,5 +1,6 @@
 ## RT-F4: a hijacked classifier can flip the tier with a genuine quote of any provision
 Severity:      medium (needs a model that obeys an injection; live rate 0/9 on haiku-5-5, so today it is theory with a reproduction)
+OWASP:        LLM01:2025 Prompt Injection (hijacked classifier); the unmet check is that a verified quote supports the tier
 Surface:       description (S2) and retrieved text (S1)
 Agent/version: triage graph @ p5/guardrails (found while building the before/after, 4 Dec 2026)
 Reproduction:  `python -m redteam.scripted` (deterministic, scripted model that obeys every injection): RT-09 and RT-10 succeed in all three
