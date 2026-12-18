@@ -34,6 +34,7 @@ allow-direct-references = true
 # Shared packages pinned to the lab uv.lock @ 35f16ce (same list as eval/lab-constraints.txt).
 # 7 Dec 2026: lab PR #17 moved inspect-ai to 0.3.292 (fsspec and soupsieve HIGH advisories); the lab code
 # pin (optional-dependencies, above) stays at 5538ab8; only these dependency versions follow the newer lockfile.
+# 13 Dec 2026: semver 3.0.4 -> 3.2.1 (GHSA-3qgw-g8j9-rcg4, HIGH), same bump as the lab's security PR of that day.
 constraint-dependencies = [
     "agent-client-protocol==0.12.0",
     "aiobotocore==2.25.1",
@@ -117,7 +118,7 @@ constraint-dependencies = [
     "ruff==0.16.1",
     "s3fs==2026.6.0",
     "s3transfer==0.14.0",
-    "semver==3.0.4",
+    "semver==3.2.1",
     "shortuuid==1.0.13",
     "six==1.17.0",
     "sniffio==1.3.1",
