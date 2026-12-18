@@ -1,0 +1,25 @@
+# Reproducible run of everything that needs no model access (P7, ADR 0012).
+#   docker compose build
+#   docker compose run --rm test            # offline test suite
+#   docker compose run --rm verify-corpus   # re-parse data/raw, compare with the pinned hashes
+#   docker compose run --rm verify-audit    # check the committed demo audit log's hash chain
+# No service gets a network, a secret, or a writable file system beyond a tmpfs.
+x-base: &base
+  image: aiact-triage:p7
+  build: .
+  network_mode: none
+  read_only: true
+  tmpfs: ["/tmp"]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+services:
+  test:
+    <<: *base
+    command: ["python", "-m", "pytest", "-q", "-p", "no:cacheprovider", "--ignore=tests/test_inspect.py", "--ignore=tests/test_p3.py", "--ignore=tests/test_crewai_port.py", "--deselect", "tests/test_redteam.py::test_gate_ignores_appledouble_files_on_the_external_volume"]
+  verify-corpus:
+    <<: *base
+    command: ["python", "-m", "aiact_rag.ingest", "--verify"]
+  verify-audit:
+    <<: *base
+    command: ["python", "-m", "triage.oversight_cli", "--audit", "reports/p6/demo/audit.jsonl", "verify"]

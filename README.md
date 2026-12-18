@@ -2,7 +2,7 @@
 
 Reference system for the "agentic AI principal" build track: an **AI Act compliance triage agent**. Input: a plain-language description of an AI system. Output (planned): a proposed risk tier, obligations with verifiable citations, and escalation to a human when confidence is low.
 
-**Status: P1 (retrieval), P2 (triage agent under the lab's Inspect harness), P3 (five-dimension evaluation, pass^3, gate), P4 (CrewAI port), P5 (red-team and guardrails G1 to G4) and P6 (audit trail, oversight gate, governance one-pager).** Private repo.
+**Status: P1 (retrieval), P2 (triage agent under the lab's Inspect harness), P3 (five-dimension evaluation, pass^3, gate), P4 (CrewAI port), P5 (red-team and guardrails G1 to G4), P6 (audit trail, oversight gate, governance one-pager) and P7 (credential-free container, CI build, deployment write-up).** Private repo.
 
 ## What exists (P1)
 
@@ -59,6 +59,16 @@ uv run python -m triage.oversight_cli --audit audit.jsonl verify [--head <hash k
 ```
 
 Live demo, five triages on haiku-5-5, with the gate walk-through and two tamper checks: `reports/p6/demo/`. The agent returned *undetermined, escalated* for its own description, and three cases in that log are still waiting for a human. Not done: OpenTelemetry/Phoenix export (new dependencies, not approved), authenticated reviewers, an external anchor for the log head, a data protection impact assessment, legal review.
+
+## P7: container, no live URL (ADR 0012, `docs/deploy/p7-deployment.md`)
+
+```
+docker build -t aiact-triage:p7 .
+docker run --rm --network none --read-only --tmpfs /tmp --cap-drop ALL aiact-triage:p7      # offline tests
+docker run --rm --network none --read-only --tmpfs /tmp --cap-drop ALL aiact-triage:p7 python -m aiact_rag.ingest --verify
+```
+
+The image holds no credentials and no model access, so live triage stays on the owner's machine and there is no hosted URL. Evidence: `reports/p7/container-run-2026-12-18.txt`. Not done: `compose.yaml` was never run (no Compose plugin installed), no hybrid retrieval in the image, no image scan, nothing deployed or bought. The EU-region path and its costs are written up with sources and the places they disagree.
 
 ## Result (see `reports/retrieval-eval.md`)
 
