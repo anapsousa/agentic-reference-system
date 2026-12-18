@@ -1,0 +1,4 @@
+
+audit: case 69eda5418289 written as record 2 of <repo>/reports/p6/demo/audit.jsonl
+
+status=escalated usage={"calls": 2, "input_tokens": 4, "output_tokens": 1697, "cache_read_tokens": 22909, "cache_creation_tokens": 1275, "api_equivalent_usd": 0.003788390000000001}

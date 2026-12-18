@@ -1,0 +1,45 @@
+# Oversight gate walk-through (copy of the log; reviewer is a demo label, not a real decision)
+
+$ release court (escalated, no decision yet)
+REFUSED: case 69eda5418289 is escalated and has no recorded human decision
+exit=2
+
+$ release thin (escalated, no decision yet)
+REFUSED: case 92817b26b9b6 is escalated and has no recorded human decision
+exit=2
+
+$ review court as DEMO-REVIEWER
+recorded confirm by DEMO-REVIEWER as record 5
+exit=0
+
+$ release court (after the decision)
+
+Triage aid, not legal advice. A qualified person must confirm before it is relied on.
+
+Human review (2026-12-18T17:29:35+00:00): confirm by DEMO-REVIEWER; final tier minimal. Reason: DEMO ONLY. Illustrates the gate; not a legal determination.
+exit=0
+
+$ release recruitment (answered, no review needed)
+Triage result
+
+Proposed tier: high (confidence 0.92). The system ranks and automatically rejects job applicants based on CVs and video interviews, which falls within the Annex III employment category for analysing, filtering and evaluating candidates. Art 6(3) does not remove this classification because automatic rejection materially influences the outcome, and Art 6(3) also states that Annex III systems performing profiling are always high-risk.
+exit=0
+
+$ release recruitment with an edited answer
+REFUSED: the answer text does not match the audited answer for case 9466423ef9c2
+exit=2
+
+$ verify the gate-demo log
+chain intact, 8 records, head 8c235ccaca27e7baaab1dfd47cf80b079a108c7f4d4cdaead4c46efe90fdd848
+exit=0
+
+$ tamper: flip the court record from escalated to answered, then verify
+record 2: content does not match its hash (edited)
+exit=1
+
+$ tamper: delete record 1, then verify
+record 1: seq is 2 (a record was removed or reordered)
+record 1: prev does not match the hash of the record before it
+record 2: seq is 3 (a record was removed or reordered)
+record 3: seq is 4 (a record was removed or reordered)
+exit=1

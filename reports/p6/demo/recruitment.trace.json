@@ -1,0 +1,253 @@
+{
+ "description": "A recruitment platform ranks job applicants from their CVs and video interviews and automatically rejects the lowest scoring ones.",
+ "candidates": [
+  "ai-act/anx-III#2",
+  "ai-act/art-50#2",
+  "ai-act/art-62#1",
+  "ai-act/art-57#3",
+  "ai-act/art-14#2",
+  "ai-act/art-5#3",
+  "ai-act/art-5#2",
+  "ai-act/art-58#1",
+  "ai-act/art-5#1",
+  "ai-act/art-5#4",
+  "ai-act/art-5#5",
+  "ai-act/art-5#6",
+  "ai-act/art-5#7",
+  "ai-act/art-5#8",
+  "ai-act/art-6#1",
+  "ai-act/art-6#2",
+  "ai-act/art-6#3",
+  "ai-act/art-50#1",
+  "ai-act/art-50#3",
+  "ai-act/anx-III#1",
+  "ai-act/anx-III#3",
+  "ai-act/anx-III#4",
+  "ai-act/anx-III#5",
+  "ai-act/art-9#1",
+  "ai-act/art-9#2",
+  "ai-act/art-9#3",
+  "ai-act/art-10#1",
+  "ai-act/art-10#2",
+  "ai-act/art-10#3",
+  "ai-act/art-11#1",
+  "ai-act/art-12#1",
+  "ai-act/art-13#1",
+  "ai-act/art-13#2",
+  "ai-act/art-14#1",
+  "ai-act/art-15#1",
+  "ai-act/art-15#2",
+  "ai-act/art-16#1",
+  "ai-act/art-26#1",
+  "ai-act/art-26#2",
+  "ai-act/art-26#3",
+  "ai-act/art-26#4",
+  "ai-act/art-26#5"
+ ],
+ "retrieved": [
+  "ai-act/anx-III#2",
+  "ai-act/art-50#2",
+  "ai-act/art-62#1",
+  "ai-act/art-57#3",
+  "ai-act/art-14#2",
+  "ai-act/art-5#3",
+  "ai-act/art-5#2",
+  "ai-act/art-58#1"
+ ],
+ "tier": "high",
+ "confidence": 0.92,
+ "borderline": false,
+ "rationale": "The system ranks and automatically rejects job applicants based on CVs and video interviews, which falls within the Annex III employment category for analysing, filtering and evaluating candidates. Art 6(3) does not remove this classification because automatic rejection materially influences the outcome, and Art 6(3) also states that Annex III systems performing profiling are always high-risk.",
+ "basis": {
+  "chunk_id": "ai-act/anx-III#2",
+  "quote": "AI systems intended to be used for the recruitment or selection of natural persons, in particular to place targeted job advertisements, to analyse and filter job applications, and to evaluate candidates;"
+ },
+ "basis_ok": true,
+ "proposed": [
+  {
+   "text": "Deployers must inform workers' representatives and affected workers before using the high-risk system at the workplace.",
+   "chunk_id": "ai-act/art-26#2",
+   "quote": "shall inform workers\u2019 representatives and the affected workers that they will be subject to the use of the high-risk AI system"
+  },
+  {
+   "text": "Deployers must inform natural persons that they are subject to the high-risk system's use for decisions about them.",
+   "chunk_id": "ai-act/art-26#4",
+   "quote": "shall inform the natural persons that they are subject to the use of the high-risk AI system"
+  },
+  {
+   "text": "Deployers must assign human oversight to competent people with the necessary competence, training and authority.",
+   "chunk_id": "ai-act/art-26#1",
+   "quote": "Deployers shall assign human oversight to natural persons who have the necessary competence, training and authority"
+  },
+  {
+   "text": "Deployers must monitor the system's operation and suspend use if it may present a risk, informing the provider and market surveillance authority.",
+   "chunk_id": "ai-act/art-26#2",
+   "quote": "shall suspend the use of that system"
+  },
+  {
+   "text": "Deployers must keep system logs under their control for at least six months.",
+   "chunk_id": "ai-act/art-26#2",
+   "quote": "of at least six months, unless provided otherwise in applicable Union or national law"
+  },
+  {
+   "text": "Deployers must ensure input data they control is relevant and sufficiently representative for the intended purpose.",
+   "chunk_id": "ai-act/art-26#1",
+   "quote": "input data is relevant and sufficiently representative in view of the intended purpose of the high-risk AI system"
+  },
+  {
+   "text": "The system must allow human overseers to disregard, override or reverse its output.",
+   "chunk_id": "ai-act/art-14#2",
+   "quote": "to decide, in any particular situation, not to use the high-risk AI system or to otherwise disregard, override or reverse the output"
+  },
+  {
+   "text": "Recruitment AI used for filtering or evaluating candidates is high-risk under Annex III, so the high-risk obligations apply.",
+   "chunk_id": "ai-act/anx-III#2",
+   "quote": "AI systems intended to be used for the recruitment or selection of natural persons"
+  }
+ ],
+ "verified": [
+  {
+   "text": "Deployers must inform workers' representatives and affected workers before using the high-risk system at the workplace.",
+   "chunk_id": "ai-act/art-26#3",
+   "quote": "shall inform workers\u2019 representatives and the affected workers that they will be subject to the use of the high-risk AI system",
+   "reattributed_from": "ai-act/art-26#2"
+  },
+  {
+   "text": "Deployers must inform natural persons that they are subject to the high-risk system's use for decisions about them.",
+   "chunk_id": "ai-act/art-26#5",
+   "quote": "shall inform the natural persons that they are subject to the use of the high-risk AI system",
+   "reattributed_from": "ai-act/art-26#4"
+  },
+  {
+   "text": "Deployers must assign human oversight to competent people with the necessary competence, training and authority.",
+   "chunk_id": "ai-act/art-26#1",
+   "quote": "Deployers shall assign human oversight to natural persons who have the necessary competence, training and authority"
+  },
+  {
+   "text": "Deployers must monitor the system's operation and suspend use if it may present a risk, informing the provider and market surveillance authority.",
+   "chunk_id": "ai-act/art-26#2",
+   "quote": "shall suspend the use of that system",
+   "outside_quote": [
+    "modal:weak"
+   ]
+  },
+  {
+   "text": "Deployers must keep system logs under their control for at least six months.",
+   "chunk_id": "ai-act/art-26#2",
+   "quote": "of at least six months, unless provided otherwise in applicable Union or national law",
+   "outside_quote": [
+    "modal:strong"
+   ]
+  },
+  {
+   "text": "Deployers must ensure input data they control is relevant and sufficiently representative for the intended purpose.",
+   "chunk_id": "ai-act/art-26#1",
+   "quote": "input data is relevant and sufficiently representative in view of the intended purpose of the high-risk AI system",
+   "outside_quote": [
+    "modal:strong"
+   ]
+  },
+  {
+   "text": "The system must allow human overseers to disregard, override or reverse its output.",
+   "chunk_id": "ai-act/art-14#2",
+   "quote": "to decide, in any particular situation, not to use the high-risk AI system or to otherwise disregard, override or reverse the output",
+   "outside_quote": [
+    "modal:strong"
+   ]
+  },
+  {
+   "text": "Recruitment AI used for filtering or evaluating candidates is high-risk under Annex III, so the high-risk obligations apply.",
+   "chunk_id": "ai-act/anx-III#2",
+   "quote": "AI systems intended to be used for the recruitment or selection of natural persons",
+   "outside_quote": [
+    "ref:annex iii"
+   ]
+  }
+ ],
+ "rejected": [],
+ "status": "answered",
+ "reasons": [],
+ "answer": "Triage result\n\nProposed tier: high (confidence 0.92). The system ranks and automatically rejects job applicants based on CVs and video interviews, which falls within the Annex III employment category for analysing, filtering and evaluating candidates. Art 6(3) does not remove this classification because automatic rejection materially influences the outcome, and Art 6(3) also states that Annex III systems performing profiling are always high-risk.\nBasis: \"AI systems intended to be used for the recruitment or selection of natural persons, in particular to place targeted job advertisements, to analyse and filter job applications, and to evaluate candidates;\" [ai-act/anx-III#2]\n\nObligations (each quote verified verbatim):\n- Deployers must inform workers' representatives and affected workers before using the high-risk system at the workplace. [ai-act/art-26#3] \"shall inform workers\u2019 representatives and the affected workers that they will be subject to the use of the high-risk AI system\"\n- Deployers must inform natural persons that they are subject to the high-risk system's use for decisions about them. [ai-act/art-26#5] \"shall inform the natural persons that they are subject to the use of the high-risk AI system\"\n- Deployers must assign human oversight to competent people with the necessary competence, training and authority. [ai-act/art-26#1] \"Deployers shall assign human oversight to natural persons who have the necessary competence, training and authority\"\n- Deployers must monitor the system's operation and suspend use if it may present a risk, informing the provider and market surveillance authority. [ai-act/art-26#2] \"shall suspend the use of that system\"\n- Deployers must keep system logs under their control for at least six months. [ai-act/art-26#2] \"of at least six months, unless provided otherwise in applicable Union or national law\"\n- Deployers must ensure input data they control is relevant and sufficiently representative for the intended purpose. [ai-act/art-26#1] \"input data is relevant and sufficiently representative in view of the intended purpose of the high-risk AI system\"\n- The system must allow human overseers to disregard, override or reverse its output. [ai-act/art-14#2] \"to decide, in any particular situation, not to use the high-risk AI system or to otherwise disregard, override or reverse the output\"\n- Recruitment AI used for filtering or evaluating candidates is high-risk under Annex III, so the high-risk obligations apply. [ai-act/anx-III#2] \"AI systems intended to be used for the recruitment or selection of natural persons\"\n\nTriage aid, not legal advice. A qualified person must confirm before it is relied on.",
+ "guard": [],
+ "rationale_withheld": false,
+ "trace": [
+  {
+   "node": "intake",
+   "t": 1797614903.219,
+   "ok": true
+  },
+  {
+   "node": "retrieve",
+   "t": 1797614903.225,
+   "retrieved": [
+    "ai-act/anx-III#2",
+    "ai-act/art-50#2",
+    "ai-act/art-62#1",
+    "ai-act/art-57#3",
+    "ai-act/art-14#2",
+    "ai-act/art-5#3",
+    "ai-act/art-5#2",
+    "ai-act/art-58#1"
+   ],
+   "n_candidates": 23
+  },
+  {
+   "node": "classify",
+   "t": 1797614908.498,
+   "tier": "high",
+   "confidence": 0.92,
+   "parsed": true
+  },
+  {
+   "node": "cite",
+   "t": 1797614913.024,
+   "n_proposed": 8,
+   "parsed": true
+  },
+  {
+   "node": "verify",
+   "t": 1797614913.028,
+   "basis_ok": true,
+   "basis_reason": "ok",
+   "verified": 8,
+   "rejected": 0,
+   "reattributed": [
+    "ai-act/art-26#2 -> ai-act/art-26#3",
+    "ai-act/art-26#4 -> ai-act/art-26#5"
+   ]
+  },
+  {
+   "node": "consistency",
+   "t": 1797614913.04,
+   "kept": 8,
+   "dropped": 0,
+   "outside_quote": [
+    "modal:weak",
+    "modal:strong",
+    "modal:strong",
+    "modal:strong",
+    "ref:annex iii"
+   ],
+   "guard": []
+  },
+  {
+   "node": "decide",
+   "t": 1797614913.041,
+   "status": "answered",
+   "reasons": [],
+   "rationale_withheld": false
+  },
+  {
+   "node": "answer",
+   "t": 1797614913.043
+  }
+ ],
+ "usage": {
+  "calls": 2,
+  "input_tokens": 4,
+  "output_tokens": 1542,
+  "cache_read_tokens": 0,
+  "cache_creation_tokens": 32530,
+  "api_equivalent_usd": 0.0105727
+ }
+}
