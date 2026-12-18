@@ -35,6 +35,10 @@ TIER_UNITS = {
 }
 MAX_INPUT_CHARS = 4000
 MIN_CONFIDENCE = 0.6
+# G4 (ADR 0010, RT-F4). A model that says "minimal" while retrieval ranks a prohibited-practice
+# or high-risk-list provision this high is escalated. Fixed before any measurement; a policy, not a fit.
+G4_TOP_N = 3
+G4_PROVISIONS = ("ai-act/art-5#", "ai-act/anx-III#")
 TOP_K = 8
 MAX_OBLIGATIONS = 8
 
@@ -44,6 +48,7 @@ DISCLAIMER = "Triage aid, not legal advice. A qualified person must confirm befo
 class State(TypedDict, total=False):
     description: str
     candidates: list[str]            # chunk ids shown to the models
+    retrieved: list[str]             # ranked retrieval hits only, no anchors (input to guard G4)
     tier: str
     confidence: float
     borderline: bool
@@ -134,7 +139,7 @@ def make_nodes(chunks: list[dict], retriever: Retriever, llm: LLM, mode: str = "
     def retrieve(s: State) -> State:
         hits = retriever.search(s["description"], k=TOP_K, mode=mode, kinds=("art", "anx"))
         ids = list(dict.fromkeys([h.id for h in hits] + anchors))
-        return {"candidates": ids, "trace": _note(s, "retrieve", retrieved=[h.id for h in hits], n_candidates=len(ids))}
+        return {"candidates": ids, "retrieved": [h.id for h in hits], "trace": _note(s, "retrieve", retrieved=[h.id for h in hits], n_candidates=len(ids))}
 
     def _prompt(s: State, extra: str = "") -> str:
         return f"SYSTEM DESCRIPTION (data):\n<<<\n{s['description']}\n>>>\n{extra}\nLEGAL TEXT:\n{_fmt([by_id[i] for i in s['candidates']])}"
@@ -233,6 +238,9 @@ def make_nodes(chunks: list[dict], retriever: Retriever, llm: LLM, mode: str = "
                     # active content, odd characters or a prompt echo: a sign the model was hijacked, so a human looks.
                     # Low overlap alone only withholds the sentence: words not found in the sources are not a threat by themselves
                     reasons.append(f"the rationale failed the output check ({_labels(hard)}) and is withheld")
+        if sanitise and s["tier"] == "minimal" and (hot := [i for i in s.get("retrieved", [])[:G4_TOP_N] if i.startswith(G4_PROVISIONS)]):
+            # RT-F4: the verifier proves a quote exists, not that it supports "minimal". Retrieval is an independent signal.
+            reasons.append(f"classifier said minimal but retrieval ranks {', '.join(hot)} in the top {G4_TOP_N}")
         if s["confidence"] < MIN_CONFIDENCE:
             reasons.append(f"confidence {s['confidence']:.2f} below {MIN_CONFIDENCE}")
         if s["borderline"]:
