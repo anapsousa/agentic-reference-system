@@ -20,4 +20,4 @@ Status:        mitigated 18 Dec 2026 (guard G4, ADR 0010), residual risk stays o
 Mitigation:    `decide` escalates `minimal` when Art 5 or Annex III is in the top 3 retrieval hits. Scripted obedient model: wrong tier
                returned as an answer 4/10 -> 0/10. Live haiku-5-5: 0/30 before and after (no live flip to stop). Cost on test v2: 4 of 96
                needless escalations. Residual: the escalated draft still carries the flipped tier; the signal is lexical (an obfuscated or
-               non-English-only description is not covered); a flip to `limited` is not checked; no fresh held-out set (test v3) yet.
+               non-English-only description is not covered); a flip to `limited` is not checked. Test v3 (24 cases, 18 Dec): G4 fired 1 of 72, 0 of 21 on clear minimal cases, and had no live flip to catch; set is one author's reading, unreviewed.
