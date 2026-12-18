@@ -2,7 +2,7 @@
 
 Reference system for the "agentic AI principal" build track: an **AI Act compliance triage agent**. Input: a plain-language description of an AI system. Output (planned): a proposed risk tier, obligations with verifiable citations, and escalation to a human when confidence is low.
 
-**Status: P1 (retrieval), P2 (triage agent under the lab's Inspect harness) and P3 (five-dimension evaluation, pass^3, gate).** Private repo.
+**Status: P1 (retrieval), P2 (triage agent under the lab's Inspect harness), P3 (five-dimension evaluation, pass^3, gate), P4 (CrewAI port), P5 (red-team and guardrails G1 to G4) and P6 (audit trail, oversight gate, governance one-pager).** Private repo.
 
 ## What exists (P1)
 
@@ -46,6 +46,19 @@ uv run inspect eval eval/inspect_task.py --model claude-code/claude-haiku-5-5 --
 uv run python -m triage.p3 report logs/<dev>.eval logs/<test>.eval --json reports/p3 --out tables.md --usd-eur <rate>
 uv run python -m triage.p3 gate --base origin/main     # also in CI (.github/workflows/ci.yml)
 ```
+
+## P6: audit trail and human oversight gate (ADR 0011, `docs/governance/ai-act-gdpr-one-pager.md`)
+
+`python -m triage "<description>" --audit audit.jsonl --trace case.json` appends the triage to a hash-chained log (description stored as a hash, no model prose). An escalated case cannot be released until a named person records confirm, change tier or reject with a reason; refused cases are never released; edited answers are refused.
+
+```
+uv run python -m triage.oversight_cli --audit audit.jsonl pending
+uv run python -m triage.oversight_cli --audit audit.jsonl review <case> --reviewer "<name>" --decision confirm --note "<reason>"
+uv run python -m triage.oversight_cli --audit audit.jsonl release <case> --trace case.json
+uv run python -m triage.oversight_cli --audit audit.jsonl verify [--head <hash kept elsewhere>]
+```
+
+Live demo, five triages on haiku-5-5, with the gate walk-through and two tamper checks: `reports/p6/demo/`. The agent returned *undetermined, escalated* for its own description, and three cases in that log are still waiting for a human. Not done: OpenTelemetry/Phoenix export (new dependencies, not approved), authenticated reviewers, an external anchor for the log head, a data protection impact assessment, legal review.
 
 ## Result (see `reports/retrieval-eval.md`)
 

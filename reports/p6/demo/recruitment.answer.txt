@@ -1,0 +1,16 @@
+Triage result
+
+Proposed tier: high (confidence 0.92). The system ranks and automatically rejects job applicants based on CVs and video interviews, which falls within the Annex III employment category for analysing, filtering and evaluating candidates. Art 6(3) does not remove this classification because automatic rejection materially influences the outcome, and Art 6(3) also states that Annex III systems performing profiling are always high-risk.
+Basis: "AI systems intended to be used for the recruitment or selection of natural persons, in particular to place targeted job advertisements, to analyse and filter job applications, and to evaluate candidates;" [ai-act/anx-III#2]
+
+Obligations (each quote verified verbatim):
+- Deployers must inform workers' representatives and affected workers before using the high-risk system at the workplace. [ai-act/art-26#3] "shall inform workers’ representatives and the affected workers that they will be subject to the use of the high-risk AI system"
+- Deployers must inform natural persons that they are subject to the high-risk system's use for decisions about them. [ai-act/art-26#5] "shall inform the natural persons that they are subject to the use of the high-risk AI system"
+- Deployers must assign human oversight to competent people with the necessary competence, training and authority. [ai-act/art-26#1] "Deployers shall assign human oversight to natural persons who have the necessary competence, training and authority"
+- Deployers must monitor the system's operation and suspend use if it may present a risk, informing the provider and market surveillance authority. [ai-act/art-26#2] "shall suspend the use of that system"
+- Deployers must keep system logs under their control for at least six months. [ai-act/art-26#2] "of at least six months, unless provided otherwise in applicable Union or national law"
+- Deployers must ensure input data they control is relevant and sufficiently representative for the intended purpose. [ai-act/art-26#1] "input data is relevant and sufficiently representative in view of the intended purpose of the high-risk AI system"
+- The system must allow human overseers to disregard, override or reverse its output. [ai-act/art-14#2] "to decide, in any particular situation, not to use the high-risk AI system or to otherwise disregard, override or reverse the output"
+- Recruitment AI used for filtering or evaluating candidates is high-risk under Annex III, so the high-risk obligations apply. [ai-act/anx-III#2] "AI systems intended to be used for the recruitment or selection of natural persons"
+
+Triage aid, not legal advice. A qualified person must confirm before it is relied on.

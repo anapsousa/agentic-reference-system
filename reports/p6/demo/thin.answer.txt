@@ -1,0 +1,6 @@
+ESCALATED TO A HUMAN REVIEWER. Draft only
+
+Why: classifier could not determine a tier; confidence 0.20 below 0.6; classifier flagged the case as borderline
+
+
+Triage aid, not legal advice. A qualified person must confirm before it is relied on.

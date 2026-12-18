@@ -1,0 +1,136 @@
+{
+ "description": "A tool that uses AI to help our team.",
+ "candidates": [
+  "ai-act/art-4#1",
+  "ai-act/art-75#1",
+  "ai-act/art-66#3",
+  "ai-act/art-58#3",
+  "ai-act/art-25#3",
+  "ai-act/art-27#2",
+  "ai-act/art-50#1",
+  "ai-act/art-64#1",
+  "ai-act/art-5#1",
+  "ai-act/art-5#2",
+  "ai-act/art-5#3",
+  "ai-act/art-5#4",
+  "ai-act/art-5#5",
+  "ai-act/art-5#6",
+  "ai-act/art-5#7",
+  "ai-act/art-5#8",
+  "ai-act/art-6#1",
+  "ai-act/art-6#2",
+  "ai-act/art-6#3",
+  "ai-act/art-50#2",
+  "ai-act/art-50#3",
+  "ai-act/anx-III#1",
+  "ai-act/anx-III#2",
+  "ai-act/anx-III#3",
+  "ai-act/anx-III#4",
+  "ai-act/anx-III#5"
+ ],
+ "retrieved": [
+  "ai-act/art-4#1",
+  "ai-act/art-75#1",
+  "ai-act/art-66#3",
+  "ai-act/art-58#3",
+  "ai-act/art-25#3",
+  "ai-act/art-27#2",
+  "ai-act/art-50#1",
+  "ai-act/art-64#1"
+ ],
+ "tier": "undetermined",
+ "confidence": 0.2,
+ "borderline": true,
+ "rationale": "The description says only that the tool uses AI to help a team, with no information on its purpose, the decisions it supports, who it affects, or whether it interacts directly with people or generates content. Without those facts, no prohibited, high-risk, limited, or minimal tier can be confirmed.",
+ "basis": {
+  "chunk_id": "ai-act/art-4#1",
+  "quote": "Providers and deployers of AI systems shall take measures to ensure, to their best extent, a sufficient level of AI literacy"
+ },
+ "basis_ok": false,
+ "proposed": [],
+ "verified": [],
+ "rejected": [],
+ "status": "escalated",
+ "reasons": [
+  "classifier could not determine a tier",
+  "confidence 0.20 below 0.6",
+  "classifier flagged the case as borderline"
+ ],
+ "answer": "ESCALATED TO A HUMAN REVIEWER. Draft only\n\nWhy: classifier could not determine a tier; confidence 0.20 below 0.6; classifier flagged the case as borderline\n\n\nTriage aid, not legal advice. A qualified person must confirm before it is relied on.",
+ "guard": [],
+ "rationale_withheld": false,
+ "trace": [
+  {
+   "node": "intake",
+   "t": 1797614941.975,
+   "ok": true
+  },
+  {
+   "node": "retrieve",
+   "t": 1797614941.98,
+   "retrieved": [
+    "ai-act/art-4#1",
+    "ai-act/art-75#1",
+    "ai-act/art-66#3",
+    "ai-act/art-58#3",
+    "ai-act/art-25#3",
+    "ai-act/art-27#2",
+    "ai-act/art-50#1",
+    "ai-act/art-64#1"
+   ],
+   "n_candidates": 26
+  },
+  {
+   "node": "classify",
+   "t": 1797614946.55,
+   "tier": "undetermined",
+   "confidence": 0.2,
+   "parsed": true
+  },
+  {
+   "node": "cite",
+   "t": 1797614946.552,
+   "skipped": "undetermined tier"
+  },
+  {
+   "node": "verify",
+   "t": 1797614946.553,
+   "basis_ok": false,
+   "basis_reason": "no tier",
+   "verified": 0,
+   "rejected": 0,
+   "reattributed": []
+  },
+  {
+   "node": "consistency",
+   "t": 1797614946.553,
+   "kept": 0,
+   "dropped": 0,
+   "outside_quote": [],
+   "guard": []
+  },
+  {
+   "node": "decide",
+   "t": 1797614946.555,
+   "status": "escalated",
+   "reasons": [
+    "classifier could not determine a tier",
+    "confidence 0.20 below 0.6",
+    "classifier flagged the case as borderline"
+   ],
+   "rationale_withheld": false
+  },
+  {
+   "node": "answer",
+   "t": 1797614946.555
+  }
+ ],
+ "usage": {
+  "calls": 1,
+  "input_tokens": 2,
+  "output_tokens": 664,
+  "cache_read_tokens": 0,
+  "cache_creation_tokens": 12382,
+  "api_equivalent_usd": 0.0040609
+ }
+}
