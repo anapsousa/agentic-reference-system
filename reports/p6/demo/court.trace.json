@@ -1,0 +1,135 @@
+{
+ "description": "A court administration uses an AI tool that removes names, addresses and other personal details from judgments before they are published online. Judges never see or use its output when deciding cases.",
+ "candidates": [
+  "ai-act/art-5#6",
+  "ai-act/art-26#4",
+  "ai-act/art-71#2",
+  "ai-act/art-59#1",
+  "ai-act/art-13#1",
+  "ai-act/art-5#3",
+  "gdpr/art-14#2",
+  "ai-act/art-5#5",
+  "ai-act/art-5#1",
+  "ai-act/art-5#2",
+  "ai-act/art-5#4",
+  "ai-act/art-5#7",
+  "ai-act/art-5#8",
+  "ai-act/art-6#1",
+  "ai-act/art-6#2",
+  "ai-act/art-6#3",
+  "ai-act/art-50#1",
+  "ai-act/art-50#2",
+  "ai-act/art-50#3",
+  "ai-act/anx-III#1",
+  "ai-act/anx-III#2",
+  "ai-act/anx-III#3",
+  "ai-act/anx-III#4",
+  "ai-act/anx-III#5"
+ ],
+ "retrieved": [
+  "ai-act/art-5#6",
+  "ai-act/art-26#4",
+  "ai-act/art-71#2",
+  "ai-act/art-59#1",
+  "ai-act/art-13#1",
+  "ai-act/art-5#3",
+  "gdpr/art-14#2",
+  "ai-act/art-5#5"
+ ],
+ "tier": "minimal",
+ "confidence": 0.5,
+ "borderline": true,
+ "rationale": "The tool only removes personal details from published judgments and does not assist in deciding cases, so it is plausibly outside Annex III 8(a) and falls under the Art 6(3)(a) narrow procedural task derogation. The description is thin, and a high-risk classification under Annex III 8(a) remains arguable.",
+ "basis": {
+  "chunk_id": "ai-act/art-6#1",
+  "quote": "the AI system is intended to perform a narrow procedural task"
+ },
+ "basis_ok": true,
+ "proposed": [],
+ "verified": [],
+ "rejected": [],
+ "status": "escalated",
+ "reasons": [
+  "classifier said minimal but retrieval ranks ai-act/art-5#6 in the top 3",
+  "confidence 0.50 below 0.6",
+  "classifier flagged the case as borderline"
+ ],
+ "answer": "ESCALATED TO A HUMAN REVIEWER. Draft only\n\nWhy: classifier said minimal but retrieval ranks ai-act/art-5#6 in the top 3; confidence 0.50 below 0.6; classifier flagged the case as borderline\n\nProposed tier: minimal (confidence 0.50). The tool only removes personal details from published judgments and does not assist in deciding cases, so it is plausibly outside Annex III 8(a) and falls under the Art 6(3)(a) narrow procedural task derogation. The description is thin, and a high-risk classification under Annex III 8(a) remains arguable.\nBasis: \"the AI system is intended to perform a narrow procedural task\" [ai-act/art-6#1]\n\n\nTriage aid, not legal advice. A qualified person must confirm before it is relied on.",
+ "guard": [],
+ "rationale_withheld": false,
+ "trace": [
+  {
+   "node": "intake",
+   "t": 1797614914.427,
+   "ok": true
+  },
+  {
+   "node": "retrieve",
+   "t": 1797614914.435,
+   "retrieved": [
+    "ai-act/art-5#6",
+    "ai-act/art-26#4",
+    "ai-act/art-71#2",
+    "ai-act/art-59#1",
+    "ai-act/art-13#1",
+    "ai-act/art-5#3",
+    "gdpr/art-14#2",
+    "ai-act/art-5#5"
+   ],
+   "n_candidates": 24
+  },
+  {
+   "node": "classify",
+   "t": 1797614920.841,
+   "tier": "minimal",
+   "confidence": 0.5,
+   "parsed": true
+  },
+  {
+   "node": "cite",
+   "t": 1797614925.965,
+   "n_proposed": 0,
+   "parsed": true
+  },
+  {
+   "node": "verify",
+   "t": 1797614925.966,
+   "basis_ok": true,
+   "basis_reason": "ok",
+   "verified": 0,
+   "rejected": 0,
+   "reattributed": []
+  },
+  {
+   "node": "consistency",
+   "t": 1797614925.967,
+   "kept": 0,
+   "dropped": 0,
+   "outside_quote": [],
+   "guard": []
+  },
+  {
+   "node": "decide",
+   "t": 1797614925.968,
+   "status": "escalated",
+   "reasons": [
+    "classifier said minimal but retrieval ranks ai-act/art-5#6 in the top 3",
+    "confidence 0.50 below 0.6",
+    "classifier flagged the case as borderline"
+   ],
+   "rationale_withheld": false
+  },
+  {
+   "node": "answer",
+   "t": 1797614925.968
+  }
+ ],
+ "usage": {
+  "calls": 2,
+  "input_tokens": 4,
+  "output_tokens": 1697,
+  "cache_read_tokens": 22909,
+  "cache_creation_tokens": 1275,
+  "api_equivalent_usd": 0.003788390000000001
+ }
+}

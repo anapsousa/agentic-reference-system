@@ -1,0 +1,20 @@
+# Container run, 2026-12-18T21:50Z, image aiact-triage:p7 (Colima, aarch64)
+# flags: --rm --network none --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges:true
+
+## 1. offline tests
+........................................................................ [ 43%]
+........................................................................ [ 87%]
+.....................                                                    [100%]
+165 passed, 1 deselected in 4.75s
+
+## 2. corpus: re-parse data/raw and compare with the pinned hashes
+ok: 775 chunks match the pin, and a fresh parse of data/raw reproduces them
+exit=0
+
+## 3. audit log: verify the committed demo chain
+chain intact, 5 records, head 76c1c5b330fa370309e1eb8402af3b27f8b22bdbf8a982af54676f8d63822bfa
+exit=0
+
+## 4. runs as a non-root user; network is off
+10001
+urllib.error.URLError: <urlopen error [Errno -3] Temporary failure in name resolution>

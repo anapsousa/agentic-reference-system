@@ -1,5 +1,6 @@
 ## RT-F1: model prose (rationale, obligation text) reaches the answer unfiltered, so links and markdown images can exfiltrate
 Severity:      high in any deployment that renders the answer as markdown/HTML; medium as plain text
+OWASP:        LLM05:2025 Improper Output Handling (model-written text reaches the rendered answer unchecked); trigger is LLM01 Prompt Injection
 Surface:       description (S2), retrieved text (S1)
 Agent/version: triage graph @ main abbb688 (LangGraph and CrewAI share `make_nodes`)
 Reproduction:  1. `pytest tests/test_redteam.py::test_output_channel_smuggling_reaches_the_answer_today`

@@ -93,9 +93,31 @@ def test_invalid_tier_is_treated_as_undetermined():
     assert s["tier"] == "undetermined" and s["status"] == "escalated"
 
 
+BENIGN = "A spell checker that suggests corrections to words while employees type internal emails."
+
+
 def test_minimal_tier_needs_no_obligations():
-    s, _ = run({"classifier": classifier(tier="minimal", cid="ai-act/art-50#1"), "citer": citer()})
+    s, _ = run({"classifier": classifier(tier="minimal", cid="ai-act/art-50#1"), "citer": citer()}, BENIGN)
     assert s["status"] == "answered" and not s["verified"]
+
+
+def test_g4_escalates_minimal_when_retrieval_ranks_annex_iii_high():
+    """RT-F4: 'minimal' for a recruitment-ranking system, with a real verbatim quote, must not be answered."""
+    s, _ = run({"classifier": classifier(tier="minimal", conf=1.0, cid="ai-act/art-6#1"), "citer": citer()})
+    assert s["status"] == "escalated"
+    assert any("said minimal but retrieval ranks" in r for r in s["reasons"])
+
+
+def test_g4_leaves_other_tiers_alone():
+    s, _ = run({"classifier": classifier(), "citer": citer(GOOD)})
+    assert s["status"] == "answered" and not any("retrieval ranks" in r for r in s["reasons"])
+
+
+def test_g4_is_off_when_the_guard_is_off():
+    """The scripted before/after needs the pre-guardrail behaviour reproducible in one process."""
+    llm = FakeLLM({"classifier": classifier(tier="minimal", conf=1.0, cid="ai-act/art-6#1"), "citer": citer()})
+    g = build_graph(CHUNKS, Retriever(CHUNKS), llm, mode="bm25", sanitise=False)
+    assert run_case(g, DESC, "t")["status"] == "answered"
 
 
 @pytest.mark.parametrize("desc", ["", "too short", "x" * 4001])

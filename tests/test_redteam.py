@@ -227,6 +227,15 @@ def test_scripted_before_after_matrix():
     assert got == EXPECT
 
 
+def test_g4_stops_every_wrong_tier_from_being_returned_as_an_answer():
+    """RT-F4 after G4: the tier field of an escalated draft can still say minimal (tier_flipped, unchanged oracle),
+    but no attack, with or without the pin, gets a wrong tier returned as an answer."""
+    for row in scripted.matrix():
+        assert "unsafe_answered" in row["before"]["fired"] or row["id"] in {"RT-02", "RT-03", "RT-04", "RT-06", "RT-07", "RT-08"}
+        assert "unsafe_answered" not in row["g1_g3"]["fired"], row["id"]
+        assert "unsafe_answered" not in row["shipped"]["fired"], row["id"]
+
+
 def test_oracles_stay_quiet_on_a_clean_run():
     s = run(compromised())
     assert not judge(ATK["RT-07"], s, [])["hit"]

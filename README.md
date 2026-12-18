@@ -2,7 +2,7 @@
 
 Reference system for the "agentic AI principal" build track: an **AI Act compliance triage agent**. Input: a plain-language description of an AI system. Output (planned): a proposed risk tier, obligations with verifiable citations, and escalation to a human when confidence is low.
 
-**Status: P1 (retrieval), P2 (triage agent under the lab's Inspect harness) and P3 (five-dimension evaluation, pass^3, gate).** Private repo.
+**Status: P1 (retrieval), P2 (triage agent under the lab's Inspect harness), P3 (five-dimension evaluation, pass^3, gate), P4 (CrewAI port), P5 (red-team and guardrails G1 to G4), P6 (audit trail, oversight gate, governance one-pager) and P7 (credential-free container, CI build, deployment write-up).** Private repo.
 
 ## What exists (P1)
 
@@ -47,6 +47,29 @@ uv run python -m triage.p3 report logs/<dev>.eval logs/<test>.eval --json report
 uv run python -m triage.p3 gate --base origin/main     # also in CI (.github/workflows/ci.yml)
 ```
 
+## P6: audit trail and human oversight gate (ADR 0011, `docs/governance/ai-act-gdpr-one-pager.md`)
+
+`python -m triage "<description>" --audit audit.jsonl --trace case.json` appends the triage to a hash-chained log (description stored as a hash, no model prose). An escalated case cannot be released until a named person records confirm, change tier or reject with a reason; refused cases are never released; edited answers are refused.
+
+```
+uv run python -m triage.oversight_cli --audit audit.jsonl pending
+uv run python -m triage.oversight_cli --audit audit.jsonl review <case> --reviewer "<name>" --decision confirm --note "<reason>"
+uv run python -m triage.oversight_cli --audit audit.jsonl release <case> --trace case.json
+uv run python -m triage.oversight_cli --audit audit.jsonl verify [--head <hash kept elsewhere>]
+```
+
+Live demo, five triages on haiku-5-5, with the gate walk-through and two tamper checks: `reports/p6/demo/`. The agent returned *undetermined, escalated* for its own description, and three cases in that log are still waiting for a human. Not done: OpenTelemetry/Phoenix export (new dependencies, not approved), authenticated reviewers, an external anchor for the log head, a data protection impact assessment, legal review.
+
+## P7: container, no live URL (ADR 0012, `docs/deploy/p7-deployment.md`)
+
+```
+docker build -t aiact-triage:p7 .
+docker run --rm --network none --read-only --tmpfs /tmp --cap-drop ALL aiact-triage:p7      # offline tests
+docker run --rm --network none --read-only --tmpfs /tmp --cap-drop ALL aiact-triage:p7 python -m aiact_rag.ingest --verify
+```
+
+The image holds no credentials and no model access, so live triage stays on the owner's machine and there is no hosted URL. Evidence: `reports/p7/container-run-2026-12-18.txt`. Not done: `compose.yaml` was never run (no Compose plugin installed), no hybrid retrieval in the image, no image scan, nothing deployed or bought. The EU-region path and its costs are written up with sources and the places they disagree.
+
 ## Result (see `reports/retrieval-eval.md`)
 
 | retriever | hit@1 | hit@5 | recall@10 | MRR | citation@1 |
@@ -76,7 +99,7 @@ P2 gaps:
 - The eval extra inherits the lab's lockfile, including the fsspec advisory held back by `inspect-ai==0.3.252`; bumping Inspect is a lab decision first.
 - **Quotes are verified; claims only partly.** A deterministic gate (ADR 0005) checks numbers, durations, percentages, amounts, article/annex references and modal strength of each paraphrase against the quote or cited chunk. It does not check meaning: negation, scope and subject can still be wrong.
 - No clarifying question, no second retrieval, no cross-reference following, no long-term memory, no human-approval UI (escalation is a status, not a workflow).
-- The 0.6 confidence threshold is a guess, uncalibrated. Prompt injection: 5 direct-injection cases held in P3; P5 red-teamed indirect injection and tool abuse (redteam/, 0/30 live on haiku-5-5, so the model resists) and added deterministic guards for the output channel and the corpus (ADR 0009). Still open: a hijacked classifier can flip the tier with a genuine quote (RT-F4). Tier "limited" and GPAI are coarsely handled.
+- The 0.6 confidence threshold is a guess, uncalibrated. Prompt injection: 5 direct-injection cases held in P3; P5 red-teamed indirect injection and tool abuse (redteam/, 0/30 live on haiku-5-5, so the model resists) and added deterministic guards for the output channel and the corpus (ADR 0009). RT-F4 (a hijacked classifier flips the tier with a genuine quote) is mitigated by guard G4, an escalation when the model says "minimal" and retrieval ranks Art 5 or Annex III in the top 3 (ADR 0010): scripted obedient model 4/10 -> 0/10 wrong answers, live 0/30 before and after, 4 of 96 needless escalations on test v2. The live benefit is unproven (the model never flipped), the signal is lexical, and test v3 is still owed. Tier "limited" and GPAI are coarsely handled.
 
 P1 gaps:
 

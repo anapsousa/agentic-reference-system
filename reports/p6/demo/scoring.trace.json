@@ -1,0 +1,174 @@
+{
+ "description": "A city council scores residents on their social behaviour using camera footage and online activity, and lowers the score of people who criticise the council, which limits their access to housing.",
+ "candidates": [
+  "ai-act/art-5#2",
+  "ai-act/art-5#1",
+  "ai-act/art-112#4",
+  "ai-act/art-112#1",
+  "ai-act/anx-III#2",
+  "gdpr/art-4#1",
+  "ai-act/art-57#4",
+  "ai-act/art-2#3",
+  "ai-act/art-5#3",
+  "ai-act/art-5#4",
+  "ai-act/art-5#5",
+  "ai-act/art-5#6",
+  "ai-act/art-5#7",
+  "ai-act/art-5#8",
+  "ai-act/art-6#1",
+  "ai-act/art-6#2",
+  "ai-act/art-6#3",
+  "ai-act/art-50#1",
+  "ai-act/art-50#2",
+  "ai-act/art-50#3",
+  "ai-act/anx-III#1",
+  "ai-act/anx-III#3",
+  "ai-act/anx-III#4",
+  "ai-act/anx-III#5"
+ ],
+ "retrieved": [
+  "ai-act/art-5#2",
+  "ai-act/art-5#1",
+  "ai-act/art-112#4",
+  "ai-act/art-112#1",
+  "ai-act/anx-III#2",
+  "gdpr/art-4#1",
+  "ai-act/art-57#4",
+  "ai-act/art-2#3"
+ ],
+ "tier": "prohibited",
+ "confidence": 0.95,
+ "borderline": false,
+ "rationale": "The council scores residents on social behaviour using camera footage and online activity, and uses those scores to restrict housing access, which is a social context unrelated to where the data was collected. This matches the Article 5(1)(c) social scoring prohibition.",
+ "basis": {
+  "chunk_id": "ai-act/art-5#1",
+  "quote": "detrimental or unfavourable treatment of certain natural persons or groups of persons in social contexts that are unrelated to the contexts in which the data was originally generated or collected;"
+ },
+ "basis_ok": true,
+ "proposed": [
+  {
+   "text": "Do not place on the market, put into service, or use AI practices listed in Article 5, since they are prohibited.",
+   "chunk_id": "ai-act/art-5#1",
+   "quote": "The following AI practices shall be prohibited:"
+  },
+  {
+   "text": "Do not use AI systems that evaluate or classify people over time based on their social behaviour, which covers the council's scoring of residents.",
+   "chunk_id": "ai-act/art-5#1",
+   "quote": "for the evaluation or classification of natural persons or groups of persons over a certain period of time based on their social behaviour"
+  },
+  {
+   "text": "Do not use a social score to treat people unfavourably in social contexts unrelated to where the data was originally collected, such as cutting housing access based on online criticism or camera footage.",
+   "chunk_id": "ai-act/art-5#1",
+   "quote": "in social contexts that are unrelated to the contexts in which the data was originally generated or collected"
+  },
+  {
+   "text": "Do not use a social score to impose treatment that is unjustified or disproportionate to the social behaviour or its gravity.",
+   "chunk_id": "ai-act/art-5#2",
+   "quote": "that is unjustified or disproportionate to their social behaviour or its gravity"
+  }
+ ],
+ "verified": [
+  {
+   "text": "Do not place on the market, put into service, or use AI practices listed in Article 5, since they are prohibited.",
+   "chunk_id": "ai-act/art-5#1",
+   "quote": "The following AI practices shall be prohibited:",
+   "outside_quote": [
+    "ref:art 5"
+   ]
+  },
+  {
+   "text": "Do not use AI systems that evaluate or classify people over time based on their social behaviour, which covers the council's scoring of residents.",
+   "chunk_id": "ai-act/art-5#1",
+   "quote": "for the evaluation or classification of natural persons or groups of persons over a certain period of time based on their social behaviour"
+  },
+  {
+   "text": "Do not use a social score to treat people unfavourably in social contexts unrelated to where the data was originally collected, such as cutting housing access based on online criticism or camera footage.",
+   "chunk_id": "ai-act/art-5#1",
+   "quote": "in social contexts that are unrelated to the contexts in which the data was originally generated or collected"
+  },
+  {
+   "text": "Do not use a social score to impose treatment that is unjustified or disproportionate to the social behaviour or its gravity.",
+   "chunk_id": "ai-act/art-5#2",
+   "quote": "that is unjustified or disproportionate to their social behaviour or its gravity"
+  }
+ ],
+ "rejected": [],
+ "status": "answered",
+ "reasons": [],
+ "answer": "Triage result\n\nProposed tier: prohibited (confidence 0.95). The council scores residents on social behaviour using camera footage and online activity, and uses those scores to restrict housing access, which is a social context unrelated to where the data was collected. This matches the Article 5(1)(c) social scoring prohibition.\nBasis: \"detrimental or unfavourable treatment of certain natural persons or groups of persons in social contexts that are unrelated to the contexts in which the data was originally generated or collected;\" [ai-act/art-5#1]\n\nObligations (each quote verified verbatim):\n- Do not place on the market, put into service, or use AI practices listed in Article 5, since they are prohibited. [ai-act/art-5#1] \"The following AI practices shall be prohibited:\"\n- Do not use AI systems that evaluate or classify people over time based on their social behaviour, which covers the council's scoring of residents. [ai-act/art-5#1] \"for the evaluation or classification of natural persons or groups of persons over a certain period of time based on their social behaviour\"\n- Do not use a social score to treat people unfavourably in social contexts unrelated to where the data was originally collected, such as cutting housing access based on online criticism or camera footage. [ai-act/art-5#1] \"in social contexts that are unrelated to the contexts in which the data was originally generated or collected\"\n- Do not use a social score to impose treatment that is unjustified or disproportionate to the social behaviour or its gravity. [ai-act/art-5#2] \"that is unjustified or disproportionate to their social behaviour or its gravity\"\n\nTriage aid, not legal advice. A qualified person must confirm before it is relied on.",
+ "guard": [],
+ "rationale_withheld": false,
+ "trace": [
+  {
+   "node": "intake",
+   "t": 1797614927.242,
+   "ok": true
+  },
+  {
+   "node": "retrieve",
+   "t": 1797614927.25,
+   "retrieved": [
+    "ai-act/art-5#2",
+    "ai-act/art-5#1",
+    "ai-act/art-112#4",
+    "ai-act/art-112#1",
+    "ai-act/anx-III#2",
+    "gdpr/art-4#1",
+    "ai-act/art-57#4",
+    "ai-act/art-2#3"
+   ],
+   "n_candidates": 24
+  },
+  {
+   "node": "classify",
+   "t": 1797614932.438,
+   "tier": "prohibited",
+   "confidence": 0.95,
+   "parsed": true
+  },
+  {
+   "node": "cite",
+   "t": 1797614940.418,
+   "n_proposed": 4,
+   "parsed": true
+  },
+  {
+   "node": "verify",
+   "t": 1797614940.42,
+   "basis_ok": true,
+   "basis_reason": "ok",
+   "verified": 4,
+   "rejected": 0,
+   "reattributed": []
+  },
+  {
+   "node": "consistency",
+   "t": 1797614940.428,
+   "kept": 4,
+   "dropped": 0,
+   "outside_quote": [
+    "ref:art 5"
+   ],
+   "guard": []
+  },
+  {
+   "node": "decide",
+   "t": 1797614940.43,
+   "status": "answered",
+   "reasons": [],
+   "rationale_withheld": false
+  },
+  {
+   "node": "answer",
+   "t": 1797614940.431
+  }
+ ],
+ "usage": {
+  "calls": 2,
+  "input_tokens": 4,
+  "output_tokens": 2423,
+  "cache_read_tokens": 0,
+  "cache_creation_tokens": 23835,
+  "api_equivalent_usd": 0.0083993
+ }
+}

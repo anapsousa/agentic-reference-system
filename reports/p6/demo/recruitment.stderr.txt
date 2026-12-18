@@ -1,0 +1,4 @@
+
+audit: case 9466423ef9c2 written as record 1 of <repo>/reports/p6/demo/audit.jsonl
+
+status=answered usage={"calls": 2, "input_tokens": 4, "output_tokens": 1542, "cache_read_tokens": 0, "cache_creation_tokens": 32530, "api_equivalent_usd": 0.0105727}

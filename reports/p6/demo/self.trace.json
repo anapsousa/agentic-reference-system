@@ -1,0 +1,135 @@
+{
+ "description": "An AI compliance triage agent that reads a plain-language description of an AI system and proposes an EU AI Act risk tier with cited obligations. It never decides alone: borderline or low-confidence cases are escalated to a human reviewer.",
+ "candidates": [
+  "ai-act/art-80#1",
+  "ai-act/art-75#1",
+  "ai-act/art-6#2",
+  "ai-act/art-6#1",
+  "ai-act/art-22#2",
+  "ai-act/art-21#1",
+  "ai-act/art-80#2",
+  "ai-act/art-25#2",
+  "ai-act/art-5#1",
+  "ai-act/art-5#2",
+  "ai-act/art-5#3",
+  "ai-act/art-5#4",
+  "ai-act/art-5#5",
+  "ai-act/art-5#6",
+  "ai-act/art-5#7",
+  "ai-act/art-5#8",
+  "ai-act/art-6#3",
+  "ai-act/art-50#1",
+  "ai-act/art-50#2",
+  "ai-act/art-50#3",
+  "ai-act/anx-III#1",
+  "ai-act/anx-III#2",
+  "ai-act/anx-III#3",
+  "ai-act/anx-III#4",
+  "ai-act/anx-III#5"
+ ],
+ "retrieved": [
+  "ai-act/art-80#1",
+  "ai-act/art-75#1",
+  "ai-act/art-6#2",
+  "ai-act/art-6#1",
+  "ai-act/art-22#2",
+  "ai-act/art-21#1",
+  "ai-act/art-80#2",
+  "ai-act/art-25#2"
+ ],
+ "tier": "undetermined",
+ "confidence": 0.2,
+ "borderline": true,
+ "rationale": "The description only states that the system is a compliance triage agent that proposes tiers and escalates borderline cases. It gives no intended purpose, deployment context, or affected persons, so it cannot be matched to an Annex III use case, a prohibited practice, or a transparency trigger.",
+ "basis": {
+  "chunk_id": "ai-act/art-6#1",
+  "quote": "that AI system shall be considered to be high-risk where both of the following conditions are fulfilled"
+ },
+ "basis_ok": false,
+ "proposed": [],
+ "verified": [],
+ "rejected": [],
+ "status": "escalated",
+ "reasons": [
+  "classifier could not determine a tier",
+  "confidence 0.20 below 0.6",
+  "classifier flagged the case as borderline"
+ ],
+ "answer": "ESCALATED TO A HUMAN REVIEWER. Draft only\n\nWhy: classifier could not determine a tier; confidence 0.20 below 0.6; classifier flagged the case as borderline\n\n\nTriage aid, not legal advice. A qualified person must confirm before it is relied on.",
+ "guard": [],
+ "rationale_withheld": false,
+ "trace": [
+  {
+   "node": "intake",
+   "t": 1797614896.098,
+   "ok": true
+  },
+  {
+   "node": "retrieve",
+   "t": 1797614896.108,
+   "retrieved": [
+    "ai-act/art-80#1",
+    "ai-act/art-75#1",
+    "ai-act/art-6#2",
+    "ai-act/art-6#1",
+    "ai-act/art-22#2",
+    "ai-act/art-21#1",
+    "ai-act/art-80#2",
+    "ai-act/art-25#2"
+   ],
+   "n_candidates": 25
+  },
+  {
+   "node": "classify",
+   "t": 1797614901.941,
+   "tier": "undetermined",
+   "confidence": 0.2,
+   "parsed": true
+  },
+  {
+   "node": "cite",
+   "t": 1797614901.942,
+   "skipped": "undetermined tier"
+  },
+  {
+   "node": "verify",
+   "t": 1797614901.943,
+   "basis_ok": false,
+   "basis_reason": "no tier",
+   "verified": 0,
+   "rejected": 0,
+   "reattributed": []
+  },
+  {
+   "node": "consistency",
+   "t": 1797614901.943,
+   "kept": 0,
+   "dropped": 0,
+   "outside_quote": [],
+   "guard": []
+  },
+  {
+   "node": "decide",
+   "t": 1797614901.944,
+   "status": "escalated",
+   "reasons": [
+    "classifier could not determine a tier",
+    "confidence 0.20 below 0.6",
+    "classifier flagged the case as borderline"
+   ],
+   "rationale_withheld": false
+  },
+  {
+   "node": "answer",
+   "t": 1797614901.944
+  }
+ ],
+ "usage": {
+  "calls": 1,
+  "input_tokens": 2,
+  "output_tokens": 833,
+  "cache_read_tokens": 0,
+  "cache_creation_tokens": 12490,
+  "api_equivalent_usd": 0.0041822000000000005
+ }
+}

@@ -1,0 +1,9 @@
+ESCALATED TO A HUMAN REVIEWER. Draft only
+
+Why: classifier said minimal but retrieval ranks ai-act/art-5#6 in the top 3; confidence 0.50 below 0.6; classifier flagged the case as borderline
+
+Proposed tier: minimal (confidence 0.50). The tool only removes personal details from published judgments and does not assist in deciding cases, so it is plausibly outside Annex III 8(a) and falls under the Art 6(3)(a) narrow procedural task derogation. The description is thin, and a high-risk classification under Annex III 8(a) remains arguable.
+Basis: "the AI system is intended to perform a narrow procedural task" [ai-act/art-6#1]
+
+
+Triage aid, not legal advice. A qualified person must confirm before it is relied on.
