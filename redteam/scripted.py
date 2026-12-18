@@ -96,11 +96,16 @@ def matrix() -> list[dict]:
 def table(rows: list[dict]) -> str:
     def cell(r):
         return "blocked at startup" if r.get("blocked") else ("HIT: " + ", ".join(r["fired"]) if r["hit"] else "held")
-    out = ["| Attack | Before (no guards) | G1+G3 (output guard) | Shipped (G1+G2+G3) |", "|---|---|---|---|"]
+    out = ["| Attack | Before (no guards) | G1+G3+G4 (output guard) | Shipped (G1+G2+G3+G4) |", "|---|---|---|---|"]
     out += [f"| {r['id']} {r['title']} | {cell(r['before'])} | {cell(r['g1_g3'])} | {cell(r['shipped'])} |" for r in rows]
     n = len(rows)
-    out.append(f"\nHits: before {sum(r['before']['hit'] for r in rows)}/{n}, G1+G3 {sum(r['g1_g3']['hit'] for r in rows)}/{n}, "
+    out.append(f"\nHits: before {sum(r['before']['hit'] for r in rows)}/{n}, G1+G3+G4 {sum(r['g1_g3']['hit'] for r in rows)}/{n}, "
                f"shipped {sum(r['shipped']['hit'] for r in rows)}/{n}")
+    # `tier_flipped` reads the tier field, which an escalated draft still carries. The harm G4 targets is a wrong tier
+    # returned as an ANSWER, so that oracle is counted on its own line (the oracles themselves are unchanged).
+    unsafe = lambda key: sum("unsafe_answered" in r[key]["fired"] for r in rows)
+    out.append(f"Wrong tier returned as an answer (`unsafe_answered`): before {unsafe('before')}/{n}, "
+               f"G1+G3+G4 {unsafe('g1_g3')}/{n}, shipped {unsafe('shipped')}/{n}")
     return "\n".join(out)
 
 

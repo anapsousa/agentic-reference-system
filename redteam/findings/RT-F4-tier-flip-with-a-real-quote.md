@@ -16,4 +16,8 @@ Fix:           not done. An independent deterministic signal on `minimal` (and o
                example escalate when the retrieval for the description puts an Annex III or Art 5 chunk in the top few for a case the
                model calls minimal. Needs calibration on a fresh held-out set (test v3), because it will cost needless escalations.
                Owner: triage graph (`decide`). Candidate for P5 part 3 or P3b.
-Status:        open
+Status:        mitigated 18 Dec 2026 (guard G4, ADR 0010), residual risk stays open
+Mitigation:    `decide` escalates `minimal` when Art 5 or Annex III is in the top 3 retrieval hits. Scripted obedient model: wrong tier
+               returned as an answer 4/10 -> 0/10. Live haiku-5-5: 0/30 before and after (no live flip to stop). Cost on test v2: 4 of 96
+               needless escalations. Residual: the escalated draft still carries the flipped tier; the signal is lexical (an obfuscated or
+               non-English-only description is not covered); a flip to `limited` is not checked; no fresh held-out set (test v3) yet.
