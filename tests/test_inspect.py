@@ -87,6 +87,11 @@ def test_citations_parser_reads_what_the_user_sees():
     assert citations_in(ans) == [("ai-act/anx-III#2", "a quote"), ("ai-act/art-12#1", "shall technically allow")]
 
 
+def test_citations_parser_reads_consolidated_and_omnibus_ids():
+    ans = 'Basis: "q1" [ai-act-consolidated/art-4a#1]\n- Do x [ai-act-omnibus/art-4#1] "q2"'
+    assert citations_in(ans) == [("ai-act-consolidated/art-4a#1", "q1"), ("ai-act-omnibus/art-4#1", "q2")]
+
+
 # --- provider ------------------------------------------------------------------------------
 
 def test_provider_argv_disables_every_lab_listed_tool():

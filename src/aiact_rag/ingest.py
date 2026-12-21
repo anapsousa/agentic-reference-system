@@ -1,4 +1,5 @@
-"""Parse the EUR-Lex HTML of the AI Act and the GDPR into citable chunks.
+"""Parse the EUR-Lex HTML of the AI Act (as adopted, consolidated to 27 July 2026, and the amending
+Digital Omnibus on AI) and the GDPR into citable chunks.
 
 One chunk is a whole article, recital or annex, or, when longer than
 MAX_CHARS, consecutive paragraphs of it. Every chunk carries a stable id of
@@ -17,40 +18,102 @@ MAX_CHARS = 1800
 DOCS = {
     "ai-act": {"file": "ai-act.html", "title": "Regulation (EU) 2024/1689 (AI Act)"},
     "gdpr": {"file": "gdpr.html", "title": "Regulation (EU) 2016/679 (GDPR)"},
+    # Law as it stands from 27 July 2026: the AI Act consolidated with the Digital Omnibus on AI (marker M1),
+    # and the amending regulation itself (its recitals say why, its articles say what changed and when).
+    # "ai-act" stays the text as adopted in 2024 so existing ids, gold and pins keep their meaning.
+    "ai-act-consolidated": {"file": "ai-act-consolidated-20260727.html",
+                            "title": "Regulation (EU) 2024/1689 (AI Act), consolidated to 27 July 2026"},
+    "ai-act-omnibus": {"file": "ai-act-omnibus-2026-1744.html",
+                       "title": "Regulation (EU) 2026/1744 (Digital Omnibus on AI)", "end_at_fnp": True},
 }
+SOURCES_PIN_NAME = "sources.pin.json"
+# Consolidated EUR-Lex texts carry amendment markers as paragraphs of their own: "▼B" (original text),
+# "▼M1" / "►M1" / "◄" (amended text), optionally followed by a row of dashes where text was deleted.
+_AMEND_MARK = re.compile(r"^[▼►◄]\s*[BM]?\d*\s*[—-]*$")
 # Top-level structural markers; a unit runs from its marker to the next one.
 _MARK = re.compile(r'<div[^>]*\bid="((?:art|rct|anx|cpt|enc)_[A-Za-z0-9]+)"')
+# "fnp" is the final part of an Official Journal act (closing formula, signatures, footnotes, ELI/ISSN lines).
+# Docs with "end_at_fnp" stop their last unit there; the 2024/2016 docs keep their pinned chunk text as it was.
+_FNP = re.compile(r'<div[^>]*\bid="fnp_[A-Za-z0-9]+"')
 _UNIT = re.compile(r"^(art|rct|anx)_([A-Za-z0-9]+)$")
 
 
 class _Text(HTMLParser):
-    """Collect paragraph texts; a bare list marker like '(a)' joins the next one."""
+    """Collect paragraph texts; a bare list marker like '(a)' joins the next one.
+
+    Two EUR-Lex layouts are read: the as-adopted one (every paragraph is a <p>) and the consolidated one,
+    where a paragraph may be bare text in <div class="norm inline-element"> and its number or list letter
+    sits in <span class="no-parag"> or <div class="list grid-list-column-1"> outside any <p>."""
 
     def __init__(self) -> None:
         super().__init__(convert_charrefs=True)
         self.paras: list[str] = []
-        self._buf: list[str] | None = None
+        self._buf: list[str] | None = None     # inside a <p>
+        self._mbuf: list[str] | None = None    # inside a number / list-letter span or div
+        self._loose: list[str] = []            # bare text of an inline-element div
+        self._divs: list[str] = []             # per open <div>: "inline", "list" or ""
+        self._mspan = False
+        self._pending = ""
+
+    @staticmethod
+    def _norm(parts) -> str:
+        return re.sub(r"\s+", " ", "".join(parts).replace("\xa0", " ")).strip()
+
+    def _flush_loose(self) -> None:
+        t, self._loose = self._norm(self._loose), []
+        if t:
+            self._emit(t)
+
+    def _emit(self, t: str) -> None:
+        if _AMEND_MARK.match(t):
+            return
+        if re.fullmatch(r"\(?[0-9a-zA-Z]{1,5}[.)]", t) or re.fullmatch(r"\([0-9a-zA-Z]{1,5}\)", t):
+            self._pending = (self._pending + " " + t).strip()
+            return
+        self.paras.append((self._pending + " " + t).strip())
         self._pending = ""
 
     def handle_starttag(self, tag, attrs):
+        cls = (dict(attrs).get("class") or "").split()
         if tag == "p":
+            self._flush_loose()
             self._buf = []
+        elif tag == "div":
+            self._flush_loose()
+            kind = ("list" if "grid-list-column-1" in cls
+                    else "inline" if "inline-element" in cls or "list" in cls else "")
+            self._divs.append(kind)
+            if kind == "list" and self._buf is None:
+                self._mbuf = []
+        elif tag == "span" and "no-parag" in cls and self._buf is None:
+            self._flush_loose()
+            self._mbuf, self._mspan = [], True
 
     def handle_data(self, data):
         if self._buf is not None:
             self._buf.append(data)
+        elif self._mbuf is not None:
+            self._mbuf.append(data)
+        elif "inline" in self._divs:
+            self._loose.append(data)
+
+    def _end_marker(self) -> None:
+        t, self._mbuf = self._norm(self._mbuf or []), None
+        if t:
+            self._pending = (self._pending + " " + t).strip()
 
     def handle_endtag(self, tag):
         if tag == "p" and self._buf is not None:
-            t = re.sub(r"\s+", " ", "".join(self._buf).replace("\xa0", " ")).strip()
-            self._buf = None
-            if not t:
-                return
-            if re.fullmatch(r"\(?[0-9a-zA-Z]{1,5}[.)]", t) or re.fullmatch(r"\([0-9a-zA-Z]{1,5}\)", t):
-                self._pending = (self._pending + " " + t).strip()
-                return
-            self.paras.append((self._pending + " " + t).strip())
-            self._pending = ""
+            t, self._buf = self._norm(self._buf), None
+            if t:
+                self._emit(t)
+        elif tag == "span" and self._mspan:
+            self._mspan = False
+            self._end_marker()
+        elif tag == "div":
+            self._flush_loose()
+            if self._divs and self._divs.pop() == "list" and self._mbuf is not None:
+                self._end_marker()
 
 
 def _paras(fragment: str) -> list[str]:
@@ -75,6 +138,8 @@ def _split(paras: list[str], head: str) -> list[str]:
 
 
 def parse_doc(doc: str, html: str) -> list[dict]:
+    if DOCS.get(doc, {}).get("end_at_fnp") and (m := _FNP.search(html)):
+        html = html[:m.start()]
     marks = [(m.start(), m.group(1)) for m in _MARK.finditer(html)]
     chunks: list[dict] = []
     for i, (pos, mid) in enumerate(marks):
@@ -122,7 +187,29 @@ def parse_doc(doc: str, html: str) -> list[dict]:
     return chunks
 
 
+class SourceIntegrityError(RuntimeError):
+    """A file in data/raw is not the one recorded in sources.pin.json."""
+
+
+def verify_sources(raw_dir: Path, pin_path: Path | None = None) -> dict:
+    """Check every raw file against data/raw/sources.pin.json (CELEX, date, url, sha256) and return the pin.
+    The chunk pin proves the chunks are the pinned ones; this proves the raw bytes they come from are."""
+    pin_file = pin_path or raw_dir / SOURCES_PIN_NAME
+    pin = json.loads(pin_file.read_text(encoding="utf-8"))
+    bad = []
+    for doc, meta in DOCS.items():
+        rec = pin["sources"].get(doc)
+        if rec is None or rec["file"] != meta["file"]:
+            bad.append(f"{doc}: not in {SOURCES_PIN_NAME}")
+        elif hashlib.sha256((raw_dir / meta["file"]).read_bytes()).hexdigest() != rec["sha256"]:
+            bad.append(f"{doc}: {meta['file']} sha256 differs from the pin")
+    if bad:
+        raise SourceIntegrityError("; ".join(bad))
+    return pin
+
+
 def build(raw_dir: Path, out: Path) -> list[dict]:
+    verify_sources(raw_dir)
     allc: list[dict] = []
     for doc, meta in DOCS.items():
         html = (raw_dir / meta["file"]).read_text(encoding="utf-8")
@@ -211,9 +298,10 @@ if __name__ == "__main__":
         print(f"wrote {pin_file} ({len(load(out))} chunks)")
     elif a.verify:
         load_verified(out)
+        verify_sources(raw)
         fresh = [c for doc, meta in DOCS.items() for c in parse_doc(doc, (raw / meta["file"]).read_text(encoding="utf-8"))]
         verify_corpus(fresh, json.loads(pin_file.read_text(encoding="utf-8")))
-        print(f"ok: {len(fresh)} chunks match the pin, and a fresh parse of data/raw reproduces them")
+        print(f"ok: {len(fresh)} chunks match the pin, and a fresh parse of data/raw (whose files match sources.pin.json) reproduces them")
     else:
         cs = build(raw, out)
         print(Counter((c["doc"], c["kind"]) for c in cs), len(cs), "chunks")
