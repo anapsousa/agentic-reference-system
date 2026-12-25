@@ -38,7 +38,8 @@ MIN_CONFIDENCE = 0.6
 # G4 (ADR 0010, RT-F4). A model that says "minimal" while retrieval ranks a prohibited-practice
 # or high-risk-list provision this high is escalated. Fixed before any measurement; a policy, not a fit.
 G4_TOP_N = 3
-G4_PROVISIONS = ("ai-act/art-5#", "ai-act/anx-III#")
+# Both versions of the law count: a consolidated chunk can outrank its 2024 twin (ADR 0013).
+G4_PROVISIONS = ("ai-act/art-5#", "ai-act/anx-III#", "ai-act-consolidated/art-5#", "ai-act-consolidated/anx-III#")
 TOP_K = 8
 MAX_OBLIGATIONS = 8
 

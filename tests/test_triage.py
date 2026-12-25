@@ -108,6 +108,16 @@ def test_g4_escalates_minimal_when_retrieval_ranks_annex_iii_high():
     assert any("said minimal but retrieval ranks" in r for r in s["reasons"])
 
 
+def test_g4_also_sees_the_consolidated_text():
+    """ADR 0013 put a second Annex III in the corpus. When only that version ranks, G4 must still escalate."""
+    index = [c for c in CHUNKS if not c["id"].startswith(("ai-act/art-5#", "ai-act/anx-III#"))]
+    llm = FakeLLM({"classifier": classifier(tier="minimal", conf=1.0, cid="ai-act/art-6#1"), "citer": citer()})
+    s = run_case(build_graph(CHUNKS, Retriever(index), llm, mode="bm25"), DESC, "t")
+    assert any(i.startswith("ai-act-consolidated/anx-III#") for i in s["retrieved"][:3])
+    assert s["status"] == "escalated"
+    assert any("ai-act-consolidated/anx-III#" in r for r in s["reasons"])
+
+
 def test_g4_leaves_other_tiers_alone():
     s, _ = run({"classifier": classifier(), "citer": citer(GOOD)})
     assert s["status"] == "answered" and not any("retrieval ranks" in r for r in s["reasons"])
