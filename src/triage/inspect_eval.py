@@ -81,8 +81,8 @@ def triage_agent(chunks: list[dict], retriever: Retriever, mode: str = "hybrid")
 # the right call. Each reads what it needs; none trusts the agent's own verification flags.
 # --------------------------------------------------------------------------- #
 
-_OBLIGATION = re.compile(r'^- .* \[((?:ai-act|gdpr)/[^\]]+)\] "(.*)"$')
-_BASIS = re.compile(r'^Basis: "(.*)" \[((?:ai-act|gdpr)/[^\]]+)\]$')
+_OBLIGATION = re.compile(r'^- .* \[((?:ai-act(?:-consolidated|-omnibus)?|gdpr)/[^\]]+)\] "(.*)"$')
+_BASIS = re.compile(r'^Basis: "(.*)" \[((?:ai-act(?:-consolidated|-omnibus)?|gdpr)/[^\]]+)\]$')
 
 
 def citations_in(answer: str) -> list[tuple[str, str]]:
