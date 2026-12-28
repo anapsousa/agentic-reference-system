@@ -22,15 +22,19 @@ from .llm import LLM, parse_json
 from .sanitise import check_obligation, check_quote, check_rationale, render_check
 
 TIERS = ("prohibited", "high", "limited", "minimal", "undetermined")
+# The one version of the law the triage agent reads (ADR 0013, Ana's decision of 25 Dec 2026): articles and
+# annexes from the consolidated text only. It has no recitals, so those come from the 2024 act and the Omnibus.
+SOURCES = {"art": ("ai-act-consolidated",), "anx": ("ai-act-consolidated",), "rct": ("ai-act", "ai-act-omnibus")}
+_LAW = "ai-act-consolidated"
 # Tier-defining provisions. Always shown to the classifier, because a plain-language
 # description can match none of them lexically (see docs/adr/0002).
-ANCHOR_UNITS = ("ai-act/art-5", "ai-act/art-6", "ai-act/anx-III", "ai-act/art-50")
+ANCHOR_UNITS = tuple(f"{_LAW}/{u}" for u in ("art-5", "art-6", "anx-III", "art-50"))
 # Obligation-bearing provisions per tier, added at the cite step so the citer can ground
 # duties that plain-language retrieval does not surface (docs/adr/0002).
 TIER_UNITS = {
-    "prohibited": ("ai-act/art-5",),
-    "high": tuple(f"ai-act/art-{n}" for n in (9, 10, 11, 12, 13, 14, 15, 16, 26)),
-    "limited": ("ai-act/art-50",),
+    "prohibited": (f"{_LAW}/art-5",),
+    "high": tuple(f"{_LAW}/art-{n}" for n in (9, 10, 11, 12, 13, 14, 15, 16, 26)),
+    "limited": (f"{_LAW}/art-50",),
     "minimal": (),
 }
 MAX_INPUT_CHARS = 4000
@@ -38,8 +42,7 @@ MIN_CONFIDENCE = 0.6
 # G4 (ADR 0010, RT-F4). A model that says "minimal" while retrieval ranks a prohibited-practice
 # or high-risk-list provision this high is escalated. Fixed before any measurement; a policy, not a fit.
 G4_TOP_N = 3
-# Both versions of the law count: a consolidated chunk can outrank its 2024 twin (ADR 0013).
-G4_PROVISIONS = ("ai-act/art-5#", "ai-act/anx-III#", "ai-act-consolidated/art-5#", "ai-act-consolidated/anx-III#")
+G4_PROVISIONS = (f"{_LAW}/art-5#", f"{_LAW}/anx-III#")
 TOP_K = 8
 MAX_OBLIGATIONS = 8
 
@@ -138,7 +141,7 @@ def make_nodes(chunks: list[dict], retriever: Retriever, llm: LLM, mode: str = "
         return {"description": d, "reasons": [], "trace": _note(s, "intake", ok=True)}
 
     def retrieve(s: State) -> State:
-        hits = retriever.search(s["description"], k=TOP_K, mode=mode, kinds=("art", "anx"))
+        hits = retriever.search(s["description"], k=TOP_K, mode=mode, kinds=("art", "anx"), sources=SOURCES)
         ids = list(dict.fromkeys([h.id for h in hits] + anchors))
         return {"candidates": ids, "retrieved": [h.id for h in hits], "trace": _note(s, "retrieve", retrieved=[h.id for h in hits], n_candidates=len(ids))}
 

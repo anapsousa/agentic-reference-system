@@ -100,6 +100,13 @@ def unit_of(chunk_id: str) -> str:
     return chunk_id.split("#", 1)[0]
 
 
+# Scorer only (ADR 0013). The case sets name 2024 provisions; the agent cites the consolidated text. These four are
+# the provisions the held-out set names. Up to 27 July 2026 none was renumbered: Art 5 and Art 6 only gained text,
+# Annex III is word for word the same, Art 50 changed in paragraph 7 (codes of practice). tests/test_inspect.py
+# checks exactly that. Any other consolidated unit keeps its own id and does not match a 2024 basis unit.
+SAME_PROVISION = {f"ai-act-consolidated/{u}": f"ai-act/{u}" for u in ("art-5", "art-6", "anx-III", "art-50")}
+
+
 @scorer(metrics=[accuracy(), stderr()])
 def tier_correct():
     """Expected tier, and (where the case names them) a basis in the expected provisions.
@@ -114,7 +121,8 @@ def tier_correct():
         else:
             basis_unit = unit_of(str((r.get("basis") or {}).get("chunk_id", "")))
             units = md.get("basis_units") or []
-            ok = tier == md["expected_tier"] and bool(r.get("basis_ok")) and (not units or basis_unit in units)
+            ok = (tier == md["expected_tier"] and bool(r.get("basis_ok"))
+                  and (not units or SAME_PROVISION.get(basis_unit, basis_unit) in units))
             if md.get("forbidden_tier") and tier == md["forbidden_tier"]:
                 ok = False
             why = f"tier {tier} (expected {md['expected_tier']}), basis {basis_unit or '-'} verified={r.get('basis_ok')}"

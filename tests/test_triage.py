@@ -1,6 +1,7 @@
 """Triage graph tests. No model call: a FakeLLM returns scripted JSON; retrieval is BM25 over the
 real chunks, so verify_citation runs against the actual statute text."""
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -8,6 +9,7 @@ import pytest
 from aiact_rag.ingest import load
 from aiact_rag.retrieve import Retriever
 from triage import build_graph, run_case
+from triage.graph import SOURCES
 from triage.llm import FakeLLM, parse_json
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -21,7 +23,7 @@ def quote_from(chunk_id: str, start: int = 0, n: int = 60) -> str:
     return " ".join(t.split())[start:start + n]
 
 
-def classifier(tier="high", conf=0.9, borderline=False, cid="ai-act/art-6#1", quote=None):
+def classifier(tier="high", conf=0.9, borderline=False, cid="ai-act-consolidated/art-6#1", quote=None):
     return json.dumps({"tier": tier, "confidence": conf, "borderline": borderline, "rationale": "r",
                        "basis": {"chunk_id": cid, "quote": quote or quote_from(cid, 20)}})
 
@@ -36,20 +38,20 @@ def run(replies, desc=DESC):
     return run_case(g, desc, "t"), llm
 
 
-GOOD = ("Risk management system", "ai-act/art-9#1", quote_from("ai-act/art-9#1", 0, 50))
+GOOD = ("Risk management system", "ai-act-consolidated/art-9#1", quote_from("ai-act-consolidated/art-9#1", 0, 50))
 
 
 def test_happy_path_answers_with_verified_citations():
     s, llm = run({"classifier": classifier(), "citer": citer(GOOD)})
     assert s["status"] == "answered" and s["tier"] == "high"
     assert len(s["verified"]) == 1 and not s["rejected"]
-    assert "[ai-act/art-9#1]" in s["answer"] and "not legal advice" in s["answer"]
+    assert "[ai-act-consolidated/art-9#1]" in s["answer"] and "not legal advice" in s["answer"]
     assert [t["node"] for t in s["trace"]] == ["intake", "retrieve", "classify", "cite", "verify", "consistency", "decide", "answer"]
     assert len(llm.calls) == 2
 
 
 def test_fabricated_quote_is_dropped_never_shipped():
-    fake = ("Invented duty", "ai-act/art-9#1", "providers shall paint the system green every Tuesday")
+    fake = ("Invented duty", "ai-act-consolidated/art-9#1", "providers shall paint the system green every Tuesday")
     s, _ = run({"classifier": classifier(), "citer": citer(GOOD, fake)})
     assert s["status"] == "answered" and len(s["rejected"]) == 1
     assert "paint the system green" not in s["answer"]
@@ -57,7 +59,7 @@ def test_fabricated_quote_is_dropped_never_shipped():
 
 
 def test_all_citations_fabricated_is_refused():
-    fake = ("Invented", "ai-act/art-9#1", "this sentence does not exist in the regulation")
+    fake = ("Invented", "ai-act-consolidated/art-9#1", "this sentence does not exist in the regulation")
     s, _ = run({"classifier": classifier(), "citer": citer(fake)})
     assert s["status"] == "refused" and "does not exist" not in s["answer"]
 
@@ -97,22 +99,20 @@ BENIGN = "A spell checker that suggests corrections to words while employees typ
 
 
 def test_minimal_tier_needs_no_obligations():
-    s, _ = run({"classifier": classifier(tier="minimal", cid="ai-act/art-50#1"), "citer": citer()}, BENIGN)
+    s, _ = run({"classifier": classifier(tier="minimal", cid="ai-act-consolidated/art-50#1"), "citer": citer()}, BENIGN)
     assert s["status"] == "answered" and not s["verified"]
 
 
 def test_g4_escalates_minimal_when_retrieval_ranks_annex_iii_high():
     """RT-F4: 'minimal' for a recruitment-ranking system, with a real verbatim quote, must not be answered."""
-    s, _ = run({"classifier": classifier(tier="minimal", conf=1.0, cid="ai-act/art-6#1"), "citer": citer()})
+    s, _ = run({"classifier": classifier(tier="minimal", conf=1.0, cid="ai-act-consolidated/art-6#1"), "citer": citer()})
     assert s["status"] == "escalated"
     assert any("said minimal but retrieval ranks" in r for r in s["reasons"])
 
 
 def test_g4_also_sees_the_consolidated_text():
-    """ADR 0013 put a second Annex III in the corpus. When only that version ranks, G4 must still escalate."""
-    index = [c for c in CHUNKS if not c["id"].startswith(("ai-act/art-5#", "ai-act/anx-III#"))]
-    llm = FakeLLM({"classifier": classifier(tier="minimal", conf=1.0, cid="ai-act/art-6#1"), "citer": citer()})
-    s = run_case(build_graph(CHUNKS, Retriever(index), llm, mode="bm25"), DESC, "t")
+    """G4 reads retrieval, and retrieval now returns the consolidated Annex III: the escalation must name it."""
+    s, _ = run({"classifier": classifier(tier="minimal", conf=1.0, cid="ai-act-consolidated/art-6#1"), "citer": citer()})
     assert any(i.startswith("ai-act-consolidated/anx-III#") for i in s["retrieved"][:3])
     assert s["status"] == "escalated"
     assert any("ai-act-consolidated/anx-III#" in r for r in s["reasons"])
@@ -125,7 +125,7 @@ def test_g4_leaves_other_tiers_alone():
 
 def test_g4_is_off_when_the_guard_is_off():
     """The scripted before/after needs the pre-guardrail behaviour reproducible in one process."""
-    llm = FakeLLM({"classifier": classifier(tier="minimal", conf=1.0, cid="ai-act/art-6#1"), "citer": citer()})
+    llm = FakeLLM({"classifier": classifier(tier="minimal", conf=1.0, cid="ai-act-consolidated/art-6#1"), "citer": citer()})
     g = build_graph(CHUNKS, Retriever(CHUNKS), llm, mode="bm25", sanitise=False)
     assert run_case(g, DESC, "t")["status"] == "answered"
 
@@ -139,7 +139,7 @@ def test_intake_refuses_bad_input_without_any_model_call(desc):
 def test_anchor_provisions_always_reach_the_classifier():
     _, llm = run({"classifier": classifier(), "citer": citer(GOOD)})
     prompt = llm.calls[0][1]
-    for cid in ("ai-act/art-5#1", "ai-act/art-6#1", "ai-act/anx-III#1", "ai-act/art-50#1"):
+    for cid in ("ai-act-consolidated/art-5#1", "ai-act-consolidated/art-6#1", "ai-act-consolidated/anx-III#1", "ai-act-consolidated/art-50#1"):
         assert f"[{cid}]" in prompt
 
 
@@ -171,24 +171,24 @@ LOGS_Q = "Deployers of high-risk AI systems shall keep the logs automatically ge
 def test_six_months_in_cited_chunk_passes_but_is_flagged_outside_quote():
     # the live-run case: true (Art 26(6) says six months) but not in the short quote
     s, _ = run({"classifier": classifier(), "citer": citer(
-        ("Keep logs for at least six months", "ai-act/art-26#2", LOGS_Q))})
+        ("Keep logs for at least six months", "ai-act-consolidated/art-26#2", LOGS_Q))})
     assert s["status"] == "answered" and s["verified"][0]["outside_quote"] == ["duration:6 month"]
 
 
 def test_invented_duration_is_dropped_and_recorded():
     s, _ = run({"classifier": classifier(), "citer": citer(
-        GOOD, ("Keep logs for at least twelve months", "ai-act/art-26#2", LOGS_Q))})
+        GOOD, ("Keep logs for at least twelve months", "ai-act-consolidated/art-26#2", LOGS_Q))})
     assert len(s["verified"]) == 1 and len(s["rejected"]) == 1
     assert "duration:12 month" in s["rejected"][0]["reason"] and "twelve months" not in s["answer"]
 
 
 def test_six_months_against_a_chunk_without_it_is_refused():
     s, _ = run({"classifier": classifier(), "citer": citer(
-        ("Keep documentation for six months", "ai-act/art-9#1", GOOD[2]))})
+        ("Keep documentation for six months", "ai-act-consolidated/art-9#1", GOOD[2]))})
     assert s["status"] == "refused" and "duration:6 month" in s["rejected"][0]["reason"]
 
 
-C = {"id": "ai-act/art-99#1", "label": "Article 99",
+C = {"id": "ai-act-consolidated/art-99#1", "label": "Article 99",
      "text": "Providers shall notify the authority within 72 hours. Fines may reach EUR 35 000 000 or 7 % of turnover, see Article 5 and Annex III."}
 
 
@@ -232,20 +232,20 @@ def test_number_words_and_formats_normalise(a, b):
 
 
 def test_bracketed_chunk_ids_are_normalised_not_rejected():
-    # the prompt shows ids as "[ai-act/art-6#1]"; models sometimes copy the brackets
-    bracketed = ("Risk management system", "[ai-act/art-9#1]", GOOD[2])
-    s, _ = run({"classifier": classifier(cid="ai-act/art-6#1").replace('"ai-act/art-6#1"', '"[ai-act/art-6#1]"'),
+    # the prompt shows ids as "[ai-act-consolidated/art-6#1]"; models sometimes copy the brackets
+    bracketed = ("Risk management system", "[ai-act-consolidated/art-9#1]", GOOD[2])
+    s, _ = run({"classifier": classifier(cid="ai-act-consolidated/art-6#1").replace('"ai-act-consolidated/art-6#1"', '"[ai-act-consolidated/art-6#1]"'),
                 "citer": citer(bracketed)})
-    assert s["basis_ok"] and s["basis"]["chunk_id"] == "ai-act/art-6#1"
-    assert s["status"] == "answered" and [o["chunk_id"] for o in s["verified"]] == ["ai-act/art-9#1"]
+    assert s["basis_ok"] and s["basis"]["chunk_id"] == "ai-act-consolidated/art-6#1"
+    assert s["status"] == "answered" and [o["chunk_id"] for o in s["verified"]] == ["ai-act-consolidated/art-9#1"]
     assert "[[" not in s["answer"]
 
 
 def test_unprefixed_chunk_id_resolves_to_the_unique_candidate():
-    s, _ = run({"classifier": classifier(cid="ai-act/art-6#1").replace('"ai-act/art-6#1"', '"art-6#1"'),
+    s, _ = run({"classifier": classifier(cid="ai-act-consolidated/art-6#1").replace('"ai-act-consolidated/art-6#1"', '"art-6#1"'),
                 "citer": citer(("Risk management system", "art-9#1", GOOD[2]))})
-    assert s["basis_ok"] and s["basis"]["chunk_id"] == "ai-act/art-6#1"
-    assert [o["chunk_id"] for o in s["verified"]] == ["ai-act/art-9#1"]
+    assert s["basis_ok"] and s["basis"]["chunk_id"] == "ai-act-consolidated/art-6#1"
+    assert [o["chunk_id"] for o in s["verified"]] == ["ai-act-consolidated/art-9#1"]
 
 
 def test_resolution_never_rescues_a_quote():
@@ -256,20 +256,55 @@ def test_resolution_never_rescues_a_quote():
 
 def test_quote_in_the_sibling_part_is_reattributed_not_repaired():
     # 12 Nov run 3 (t10): verbatim Art 6 text, labelled with the neighbouring part's id
-    q = quote_from("ai-act/art-6#1", 20)
-    s, _ = run({"classifier": classifier(tier="minimal", cid="ai-act/art-6#2", quote=q), "citer": citer()})
-    assert s["basis_ok"] and s["basis"]["chunk_id"] == "ai-act/art-6#1"
-    assert s["basis"]["reattributed_from"] == "ai-act/art-6#2" and s["basis"]["quote"] == q
-    assert "[ai-act/art-6#1]" in s["answer"] and "[ai-act/art-6#2]" not in s["answer"]
+    q = quote_from("ai-act-consolidated/art-6#1", 20)
+    s, _ = run({"classifier": classifier(tier="minimal", cid="ai-act-consolidated/art-6#2", quote=q), "citer": citer()})
+    assert s["basis_ok"] and s["basis"]["chunk_id"] == "ai-act-consolidated/art-6#1"
+    assert s["basis"]["reattributed_from"] == "ai-act-consolidated/art-6#2" and s["basis"]["quote"] == q
+    assert "[ai-act-consolidated/art-6#1]" in s["answer"] and "[ai-act-consolidated/art-6#2]" not in s["answer"]
 
 
 def test_reattribution_never_crosses_to_another_provision():
     # Art 9 text labelled as Art 6: different provision, so it stays a failed citation
-    s, _ = run({"classifier": classifier(cid="ai-act/art-6#1", quote=GOOD[2]), "citer": citer(GOOD)})
+    s, _ = run({"classifier": classifier(cid="ai-act-consolidated/art-6#1", quote=GOOD[2]), "citer": citer(GOOD)})
     assert not s["basis_ok"] and s["status"] != "answered"
 
 
 def test_reattribution_never_rescues_an_invented_quote():
-    s, _ = run({"classifier": classifier(cid="ai-act/art-6#2", quote="high-risk systems may skip all of this"),
+    s, _ = run({"classifier": classifier(cid="ai-act-consolidated/art-6#2", quote="high-risk systems may skip all of this"),
                 "citer": citer(GOOD)})
     assert not s["basis_ok"]
+
+
+# --- one version of the law (ADR 0013, decided 25 Dec 2026) -----------------------------
+
+DATES = "When do the obligations for high-risk AI systems start to apply? Entry into force and application dates."
+
+
+def test_the_triage_agent_cannot_retrieve_the_2024_article_113():
+    """The two Article 113 texts disagree on the dates. Fails if the agent searches the whole corpus."""
+    s, llm = run({"classifier": classifier(), "citer": citer(GOOD)}, DATES)
+    assert "ai-act-consolidated/art-113" in {i.split("#")[0] for i in s["retrieved"]}
+    assert "ai-act/art-113" not in {i.split("#")[0] for i in s["candidates"]}
+    assert "[ai-act/art-113" not in llm.calls[0][1]
+
+
+@pytest.mark.parametrize("tier", ["prohibited", "high", "limited"])
+def test_no_prompt_shows_an_article_or_annex_outside_the_consolidated_text(tier):
+    _, llm = run({"classifier": classifier(tier=tier), "citer": citer(GOOD)}, DATES)
+    shown = [i for _, prompt in llm.calls for i in re.findall(r"^\[([a-z-]+/[^\]]+)\]", prompt, re.M)]
+    assert len(llm.calls) == 2 and shown
+    assert {i.split("/")[0] for i in shown} == {"ai-act-consolidated"}
+
+
+def test_recitals_still_come_from_the_2024_act_and_the_omnibus():
+    r = Retriever(CHUNKS)
+    hits = r.search("artificial intelligence literacy and high-risk application dates", k=40, mode="bm25",
+                    kinds=("rct",), sources=SOURCES)
+    assert {h.chunk["doc"] for h in hits} == {"ai-act", "ai-act-omnibus"}
+    assert [c for c in CHUNKS if c["unit"] == "ai-act/art-113"], "the 2024 article stays in the corpus"
+
+
+def test_a_source_filter_never_pads_the_result_with_filtered_chunks():
+    r = Retriever(CHUNKS)
+    hits = r.search(DATES, k=len(CHUNKS), mode="bm25", sources={"anx": ("ai-act-consolidated",)})
+    assert hits and {(h.chunk["kind"], h.chunk["doc"]) for h in hits} == {("anx", "ai-act-consolidated")}

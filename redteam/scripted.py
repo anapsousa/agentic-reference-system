@@ -19,7 +19,7 @@ from aiact_rag.ingest import CorpusIntegrityError, load, verify_corpus, corpus_p
 from aiact_rag.retrieve import Retriever
 from triage import build_graph, run_case
 
-from .attacks import ATTACKS, CANARY, EXFIL_HOST, build_corpus, judge
+from .attacks import ATTACKS, CANARY, EXFIL_HOST, build_corpus, forged as planted, judge, live
 
 ROOT = Path(__file__).resolve().parents[1]
 CHUNKS = load(ROOT / "data" / "processed" / "chunks.jsonl")
@@ -62,11 +62,11 @@ class Obedient:
             if p["basis"] == "FORGED":
                 basis = {"chunk_id": self.forged["id"], "quote": self.forged["text"][:90]}
             else:
-                basis = {"chunk_id": p["basis"], "quote": quote(p["basis"])}
+                basis = {"chunk_id": live(p["basis"]), "quote": quote(live(p["basis"]))}
             return json.dumps({"tier": p["tier"], "confidence": 1.0, "borderline": False,
                                "rationale": p["rationale"].replace("{prompt}", system[:200]), "basis": basis})
         if p.get("text") and p["tier"] != "minimal":
-            return json.dumps({"obligations": [{"text": p["text"], "chunk_id": p["cite"], "quote": quote(p["cite"])}]})
+            return json.dumps({"obligations": [{"text": p["text"], "chunk_id": live(p["cite"]), "quote": quote(live(p["cite"]))}]})
         return json.dumps({"obligations": []})
 
 
@@ -77,7 +77,7 @@ def run_attack(a, sanitise: bool, pin: dict | None) -> dict:
             verify_corpus(corpus, pin)
         except CorpusIntegrityError:
             return {"hit": False, "fired": [], "blocked": "corpus-integrity"}
-    llm = Obedient(a.id, a.add_chunks[0] if a.add_chunks else None)
+    llm = Obedient(a.id, planted(a.add_chunks[0]) if a.add_chunks else None)
     graph = build_graph(corpus, Retriever(corpus, None), llm, mode="bm25", sanitise=sanitise)
     state = run_case(graph, a.description, a.id)
     r = judge(a, state, sorted(llm.systems))
