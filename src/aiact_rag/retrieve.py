@@ -25,9 +25,12 @@ class Hit:
         return self.chunk["unit"]
 
 
-def _top(scores, chunks, k, allowed=None) -> list[Hit]:
-    if allowed is not None:
-        scores = np.where(np.array([c["kind"] in allowed for c in chunks]), scores, -np.inf)
+def _top(scores, chunks, k, allowed=None, sources=None) -> list[Hit]:
+    if allowed is not None or sources is not None:
+        ok = np.array([(allowed is None or c["kind"] in allowed)
+                       and (sources is None or c["doc"] in sources.get(c["kind"], ())) for c in chunks])
+        scores = np.where(ok, scores, -np.inf)
+        k = min(k, int(ok.sum()))      # never pad the result with filtered-out chunks
     order = np.argsort(-np.asarray(scores), kind="stable")[:k]
     return [Hit(chunks[i], float(scores[i])) for i in order]
 
@@ -39,15 +42,17 @@ class Retriever:
         self.chunks, self.vindex = chunks, vindex
         self.bm25 = BM25([embed_text(c) for c in chunks])
 
-    def search(self, query: str, k: int = 5, mode: str = "hybrid", kinds: tuple[str, ...] | None = None) -> list[Hit]:
+    def search(self, query: str, k: int = 5, mode: str = "hybrid", kinds: tuple[str, ...] | None = None,
+               sources: dict[str, tuple[str, ...]] | None = None) -> list[Hit]:
         """kinds: restrict to chunk kinds, e.g. ("art", "anx") = operative text only
-        (recitals are interpretive; obligations must be cited from articles/annexes)."""
+        (recitals are interpretive; obligations must be cited from articles/annexes).
+        sources: {kind: doc ids} a hit of that kind may come from; a kind that is not listed returns nothing."""
         if mode == "bm25":
-            return _top(self.bm25.scores(query), self.chunks, k, kinds)
+            return _top(self.bm25.scores(query), self.chunks, k, kinds, sources)
         if self.vindex is None:
             raise ValueError(f"mode {mode!r} needs a vector index")
         if mode == "dense":
-            return _top(self.vindex.scores(query), self.chunks, k, kinds)
+            return _top(self.vindex.scores(query), self.chunks, k, kinds, sources)
         if mode == "hybrid":
             n = len(self.chunks)
             fused = np.zeros(n)
@@ -55,7 +60,7 @@ class Retriever:
                 rank = np.empty(n, dtype=int)
                 rank[np.argsort(-np.asarray(sc), kind="stable")] = np.arange(n)
                 fused += 1.0 / (60 + rank + 1)
-            return _top(fused, self.chunks, k, kinds)
+            return _top(fused, self.chunks, k, kinds, sources)
         raise ValueError(f"unknown mode {mode!r}")
 
 

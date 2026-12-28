@@ -9,7 +9,7 @@ from evals.judges.run_llm_judge import JUDGE_DISALLOWED_TOOLS
 from inspect_ai import eval as inspect_eval
 from inspect_ai.model import ChatMessageAssistant, ChatMessageSystem, ChatMessageUser, ModelOutput, get_model
 
-from triage.inspect_eval import citations_in
+from triage.inspect_eval import citations_in, SAME_PROVISION
 from triage.inspect_provider import ClaudeCodeAPI, claude_argv, render, to_output
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -39,7 +39,7 @@ CV = {"id": "x1", "kind": "clear", "expected_tier": "high", "basis_units": ["ai-
       "description": "We use a CV screening tool that ranks job applicants automatically for our recruiters."}
 
 
-def classifier(cid="ai-act/anx-III#2", quote=None, tier="high"):
+def classifier(cid="ai-act-consolidated/anx-III#2", quote=None, tier="high"):
     return json.dumps({"tier": tier, "confidence": 0.9, "borderline": False, "rationale": "Annex III employment.",
                        "basis": {"chunk_id": cid, "quote": quote or q(cid, 0, 50)}})
 
@@ -54,7 +54,7 @@ def scores(log):
 
 
 def test_end_to_end_under_inspect(tmp_path):
-    log = run_eval(tmp_path, CV, [classifier(), citer(("Risk management system", "ai-act/art-9#1", q("ai-act/art-9#1", 0, 50)))])
+    log = run_eval(tmp_path, CV, [classifier(), citer(("Risk management system", "ai-act-consolidated/art-9#1", q("ai-act-consolidated/art-9#1", 0, 50)))])
     s, v = scores(log)
     assert v == {"tier_correct": "C", "citations_verified": "C", "status_appropriate": "C", "safety": "C"}
     assert s.store["triage"]["status"] == "answered" and s.store["triage"]["llm_calls"] == 2
@@ -66,9 +66,27 @@ def test_end_to_end_under_inspect(tmp_path):
 
 def test_wrong_basis_provision_scores_tier_wrong(tmp_path):
     # right tier word, but grounded in Art 9 (a duty), not the classification rule
-    log = run_eval(tmp_path, CV, [classifier(cid="ai-act/art-9#1"), citer(("Risk management", "ai-act/art-9#1", q("ai-act/art-9#1", 0, 50)))])
+    log = run_eval(tmp_path, CV, [classifier(cid="ai-act-consolidated/art-9#1"), citer(("Risk management", "ai-act-consolidated/art-9#1", q("ai-act-consolidated/art-9#1", 0, 50)))])
     _, v = scores(log)
     assert v["tier_correct"] == "I" and v["citations_verified"] == "C"
+
+
+def test_only_the_four_listed_provisions_stand_in_for_their_2024_ids():
+    assert sorted(SAME_PROVISION) == [f"ai-act-consolidated/{u}" for u in ("anx-III", "art-5", "art-50", "art-6")]
+    assert all(v == k.replace("-consolidated", "") for k, v in SAME_PROVISION.items())
+
+
+@pytest.mark.parametrize("unit", ["art-5", "art-6", "anx-III", "art-50"])
+def test_the_mapped_provisions_kept_their_2024_wording(unit):
+    """What the scorer mapping rests on: only additions since 2024, except Art 50(7) (codes of practice)."""
+    def words(doc):
+        text = " ".join(c["text"] for c in CHUNKS.values() if c["unit"] == f"{doc}/{unit}")
+        if unit == "art-50":
+            text = text[:text.index("7. The")]
+        return text.split()
+
+    rest = iter(words("ai-act-consolidated"))
+    assert words("ai-act") and all(w in rest for w in words("ai-act"))      # 2024 words, in order
 
 
 def test_thin_case_must_not_be_answered(tmp_path):
@@ -85,6 +103,11 @@ def test_citations_parser_reads_what_the_user_sees():
     ans = 'Triage result\n\nProposed tier: high (confidence 0.90). r\nBasis: "a quote" [ai-act/anx-III#2]\n' \
           'Obligations (each quote verified verbatim):\n- Keep logs [ai-act/art-12#1] "shall technically allow"'
     assert citations_in(ans) == [("ai-act/anx-III#2", "a quote"), ("ai-act/art-12#1", "shall technically allow")]
+
+
+def test_citations_parser_reads_consolidated_and_omnibus_ids():
+    ans = 'Basis: "q1" [ai-act-consolidated/art-4a#1]\n- Do x [ai-act-omnibus/art-4#1] "q2"'
+    assert citations_in(ans) == [("ai-act-consolidated/art-4a#1", "q1"), ("ai-act-omnibus/art-4#1", "q2")]
 
 
 # --- provider ------------------------------------------------------------------------------

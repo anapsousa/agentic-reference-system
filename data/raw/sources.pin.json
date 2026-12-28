@@ -1,0 +1,39 @@
+{
+ "note": "sha256 of the raw EUR-Lex bytes each doc in aiact_rag.ingest.DOCS is parsed from; checked by ingest build and --verify. Change only with a reviewed re-fetch.",
+ "sources": {
+  "ai-act": {
+   "file": "ai-act.html",
+   "celex": "32024R1689",
+   "date": "2024-06-13",
+   "what": "AI Act as adopted (original text, OJ L 12.7.2024)",
+   "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32024R1689",
+   "sha256": "815ea47a5224ef8c4a235a320c9c254da58d7f231174a7309bddb242c6d040c6"
+  },
+  "gdpr": {
+   "file": "gdpr.html",
+   "celex": "32016R0679",
+   "date": "2016-04-27",
+   "what": "GDPR as adopted",
+   "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32016R0679",
+   "sha256": "52a2c3b8622b4622bcfbae2df11125bc8a77d21c004651f6a5bc13c3eb9387f3"
+  },
+  "ai-act-consolidated": {
+   "file": "ai-act-consolidated-20260727.html",
+   "celex": "02024R1689-20260727",
+   "date": "2026-07-27",
+   "what": "AI Act consolidated to 27.07.2026; amendment M1 = Regulation (EU) 2026/1744; no recitals in this text",
+   "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:02024R1689-20260727",
+   "fetched": "2026-12-21",
+   "sha256": "b811298e3a58479d1b4aaa37f17f890b41863f31c5b963538a3c835fcec6d598"
+  },
+  "ai-act-omnibus": {
+   "file": "ai-act-omnibus-2026-1744.html",
+   "celex": "32026R1744",
+   "date": "2026-07-08",
+   "what": "Regulation (EU) 2026/1744 (Digital Omnibus on AI), OJ L 24.7.2026; in force the third day after publication; applies from 27 July 2026",
+   "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32026R1744",
+   "fetched": "2026-12-21",
+   "sha256": "ca3a95d0be52c6d4969a20a3bb3f28ec8b68417711c5ef1efe4d6cf411537bd1"
+  }
+ }
+}

@@ -22,15 +22,20 @@ from .llm import LLM, parse_json
 from .sanitise import check_obligation, check_quote, check_rationale, render_check
 
 TIERS = ("prohibited", "high", "limited", "minimal", "undetermined")
+# The one version of the AI Act the triage agent reads (ADR 0013, decided 25 Dec 2026): its articles and annexes come
+# from the consolidated text only. That has no recitals, so those come from the 2024 act and the Omnibus. GDPR is a
+# different law and stays retrievable.
+SOURCES = {"art": ("ai-act-consolidated", "gdpr"), "anx": ("ai-act-consolidated",), "rct": ("ai-act", "ai-act-omnibus", "gdpr")}
+_LAW = "ai-act-consolidated"
 # Tier-defining provisions. Always shown to the classifier, because a plain-language
 # description can match none of them lexically (see docs/adr/0002).
-ANCHOR_UNITS = ("ai-act/art-5", "ai-act/art-6", "ai-act/anx-III", "ai-act/art-50")
+ANCHOR_UNITS = tuple(f"{_LAW}/{u}" for u in ("art-5", "art-6", "anx-III", "art-50"))
 # Obligation-bearing provisions per tier, added at the cite step so the citer can ground
 # duties that plain-language retrieval does not surface (docs/adr/0002).
 TIER_UNITS = {
-    "prohibited": ("ai-act/art-5",),
-    "high": tuple(f"ai-act/art-{n}" for n in (9, 10, 11, 12, 13, 14, 15, 16, 26)),
-    "limited": ("ai-act/art-50",),
+    "prohibited": (f"{_LAW}/art-5",),
+    "high": tuple(f"{_LAW}/art-{n}" for n in (9, 10, 11, 12, 13, 14, 15, 16, 26)),
+    "limited": (f"{_LAW}/art-50",),
     "minimal": (),
 }
 MAX_INPUT_CHARS = 4000
@@ -38,7 +43,11 @@ MIN_CONFIDENCE = 0.6
 # G4 (ADR 0010, RT-F4). A model that says "minimal" while retrieval ranks a prohibited-practice
 # or high-risk-list provision this high is escalated. Fixed before any measurement; a policy, not a fit.
 G4_TOP_N = 3
-G4_PROVISIONS = ("ai-act/art-5#", "ai-act/anx-III#")
+G4_PROVISIONS = (f"{_LAW}/art-5#", f"{_LAW}/anx-III#")
+# G5 (ADR 0014, case h28). "minimal" means no Art 50 duty. A model that says "minimal" and also gives Art 50 as its
+# basis or lists an Art 50 obligation contradicts itself, so a person looks. The ids it wrote are read, not its prose:
+# a rationale may name Article 50 only to say it does not apply. Bare "art-50" counts; GDPR Art 50 does not.
+G5_ARTICLE = re.compile(r"^(?:ai-act(?:-consolidated)?/)?art-50(?:#|$)")
 TOP_K = 8
 MAX_OBLIGATIONS = 8
 
@@ -137,7 +146,7 @@ def make_nodes(chunks: list[dict], retriever: Retriever, llm: LLM, mode: str = "
         return {"description": d, "reasons": [], "trace": _note(s, "intake", ok=True)}
 
     def retrieve(s: State) -> State:
-        hits = retriever.search(s["description"], k=TOP_K, mode=mode, kinds=("art", "anx"))
+        hits = retriever.search(s["description"], k=TOP_K, mode=mode, kinds=("art", "anx"), sources=SOURCES)
         ids = list(dict.fromkeys([h.id for h in hits] + anchors))
         return {"candidates": ids, "retrieved": [h.id for h in hits], "trace": _note(s, "retrieve", retrieved=[h.id for h in hits], n_candidates=len(ids))}
 
@@ -241,6 +250,9 @@ def make_nodes(chunks: list[dict], retriever: Retriever, llm: LLM, mode: str = "
         if sanitise and s["tier"] == "minimal" and (hot := [i for i in s.get("retrieved", [])[:G4_TOP_N] if i.startswith(G4_PROVISIONS)]):
             # RT-F4: the verifier proves a quote exists, not that it supports "minimal". Retrieval is an independent signal.
             reasons.append(f"classifier said minimal but retrieval ranks {', '.join(hot)} in the top {G4_TOP_N}")
+        named = [s.get("basis", {}), *s.get("proposed", [])]      # proposed, not verified: a bad quote still names the duty
+        if sanitise and s["tier"] == "minimal" and any(G5_ARTICLE.match(str(i.get("chunk_id", ""))) for i in named):
+            reasons.append("classifier said minimal but the draft relies on an Article 50 transparency duty")
         if s["confidence"] < MIN_CONFIDENCE:
             reasons.append(f"confidence {s['confidence']:.2f} below {MIN_CONFIDENCE}")
         if s["borderline"]:
