@@ -22,9 +22,10 @@ from .llm import LLM, parse_json
 from .sanitise import check_obligation, check_quote, check_rationale, render_check
 
 TIERS = ("prohibited", "high", "limited", "minimal", "undetermined")
-# The one version of the law the triage agent reads (ADR 0013, Ana's decision of 25 Dec 2026): articles and
-# annexes from the consolidated text only. It has no recitals, so those come from the 2024 act and the Omnibus.
-SOURCES = {"art": ("ai-act-consolidated",), "anx": ("ai-act-consolidated",), "rct": ("ai-act", "ai-act-omnibus")}
+# The one version of the AI Act the triage agent reads (ADR 0013, decided 25 Dec 2026): its articles and annexes come
+# from the consolidated text only. That has no recitals, so those come from the 2024 act and the Omnibus. GDPR is a
+# different law and stays retrievable.
+SOURCES = {"art": ("ai-act-consolidated", "gdpr"), "anx": ("ai-act-consolidated",), "rct": ("ai-act", "ai-act-omnibus", "gdpr")}
 _LAW = "ai-act-consolidated"
 # Tier-defining provisions. Always shown to the classifier, because a plain-language
 # description can match none of them lexically (see docs/adr/0002).

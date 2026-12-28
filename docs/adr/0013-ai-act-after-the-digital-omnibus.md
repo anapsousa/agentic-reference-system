@@ -11,8 +11,8 @@ Decision.
 4. The Inspect citation parser accepts the new document ids.
 
 Which text the triage agent reads (decided by the repo owner, 25 Dec 2026: the consolidated one; applied 28 Dec).
-- Retrieval, anchors and tier provisions use articles and annexes from `ai-act-consolidated` only (`SOURCES` in `src/triage/graph.py`). Recitals are allowed from `ai-act` and `ai-act-omnibus`; the agent currently searches articles and annexes only, so it reads none.
-- The 2024 and Omnibus articles stay in the corpus, pinned, for the gold set and the retrieval eval, which are unchanged. GDPR articles, which the agent could retrieve before, are no longer in its sources.
+- Retrieval, anchors and tier provisions take AI Act articles and annexes from `ai-act-consolidated` only (`SOURCES` in `src/triage/graph.py`). Recitals are allowed from `ai-act` and `ai-act-omnibus`; the agent currently searches articles and annexes only, so it reads none.
+- The 2024 and Omnibus articles stay in the corpus, pinned, for the gold set and the retrieval eval, which are unchanged. GDPR is retrieved as before: the decision is only about which AI Act text to cite.
 - The frozen case sets name 2024 provisions. The tier scorer (only) counts consolidated Art 5, Art 6, Art 50 and Annex III as their 2024 ids. They are not all identical text: Art 5 and Art 6 gained provisions, Art 50 changed paragraph 7, Annex III is the same. No 2024 wording the cases rest on was removed, and a test checks it. Annex I is not mapped, because it changed in substance.
 - The red-team catalogue keeps its ids; the harness plants each payload in the consolidated twin, and a test checks it reaches the model.
 

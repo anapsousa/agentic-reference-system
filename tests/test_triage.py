@@ -289,18 +289,25 @@ def test_the_triage_agent_cannot_retrieve_the_2024_article_113():
 
 
 @pytest.mark.parametrize("tier", ["prohibited", "high", "limited"])
-def test_no_prompt_shows_an_article_or_annex_outside_the_consolidated_text(tier):
+def test_no_prompt_shows_ai_act_text_other_than_the_consolidated(tier):
     _, llm = run({"classifier": classifier(tier=tier), "citer": citer(GOOD)}, DATES)
     shown = [i for _, prompt in llm.calls for i in re.findall(r"^\[([a-z-]+/[^\]]+)\]", prompt, re.M)]
     assert len(llm.calls) == 2 and shown
-    assert {i.split("/")[0] for i in shown} == {"ai-act-consolidated"}
+    assert {i.split("/")[0] for i in shown} <= {"ai-act-consolidated", "gdpr"}
+
+
+def test_the_triage_agent_still_retrieves_the_gdpr():
+    q = "Decision based solely on automated processing, including profiling, which produces legal effects on the data subject"
+    s, llm = run({"classifier": classifier(), "citer": citer(GOOD)}, q)
+    assert "gdpr/art-22" in {i.split("#")[0] for i in s["retrieved"]}
+    assert "[gdpr/art-22" in llm.calls[0][1]
 
 
 def test_recitals_still_come_from_the_2024_act_and_the_omnibus():
     r = Retriever(CHUNKS)
     hits = r.search("artificial intelligence literacy and high-risk application dates", k=40, mode="bm25",
                     kinds=("rct",), sources=SOURCES)
-    assert {h.chunk["doc"] for h in hits} == {"ai-act", "ai-act-omnibus"}
+    assert {h.chunk["doc"] for h in hits} - {"gdpr"} == {"ai-act", "ai-act-omnibus"}
     assert [c for c in CHUNKS if c["unit"] == "ai-act/art-113"], "the 2024 article stays in the corpus"
 
 
