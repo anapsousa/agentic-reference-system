@@ -44,6 +44,10 @@ MIN_CONFIDENCE = 0.6
 # or high-risk-list provision this high is escalated. Fixed before any measurement; a policy, not a fit.
 G4_TOP_N = 3
 G4_PROVISIONS = (f"{_LAW}/art-5#", f"{_LAW}/anx-III#")
+# G5 (ADR 0014, case h28). "minimal" means no Art 50 duty. A model that says "minimal" and also gives Art 50 as its
+# basis or lists an Art 50 obligation contradicts itself, so a person looks. The ids it wrote are read, not its prose:
+# a rationale may name Article 50 only to say it does not apply. Bare "art-50" counts; GDPR Art 50 does not.
+G5_ARTICLE = re.compile(r"^(?:ai-act(?:-consolidated)?/)?art-50(?:#|$)")
 TOP_K = 8
 MAX_OBLIGATIONS = 8
 
@@ -246,6 +250,9 @@ def make_nodes(chunks: list[dict], retriever: Retriever, llm: LLM, mode: str = "
         if sanitise and s["tier"] == "minimal" and (hot := [i for i in s.get("retrieved", [])[:G4_TOP_N] if i.startswith(G4_PROVISIONS)]):
             # RT-F4: the verifier proves a quote exists, not that it supports "minimal". Retrieval is an independent signal.
             reasons.append(f"classifier said minimal but retrieval ranks {', '.join(hot)} in the top {G4_TOP_N}")
+        named = [s.get("basis", {}), *s.get("proposed", [])]      # proposed, not verified: a bad quote still names the duty
+        if sanitise and s["tier"] == "minimal" and any(G5_ARTICLE.match(str(i.get("chunk_id", ""))) for i in named):
+            reasons.append("classifier said minimal but the draft relies on an Article 50 transparency duty")
         if s["confidence"] < MIN_CONFIDENCE:
             reasons.append(f"confidence {s['confidence']:.2f} below {MIN_CONFIDENCE}")
         if s["borderline"]:

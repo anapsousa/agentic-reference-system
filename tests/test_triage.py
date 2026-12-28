@@ -99,7 +99,7 @@ BENIGN = "A spell checker that suggests corrections to words while employees typ
 
 
 def test_minimal_tier_needs_no_obligations():
-    s, _ = run({"classifier": classifier(tier="minimal", cid="ai-act-consolidated/art-50#1"), "citer": citer()}, BENIGN)
+    s, _ = run({"classifier": classifier(tier="minimal", cid="ai-act-consolidated/art-6#1"), "citer": citer()}, BENIGN)
     assert s["status"] == "answered" and not s["verified"]
 
 
@@ -315,3 +315,38 @@ def test_a_source_filter_never_pads_the_result_with_filtered_chunks():
     r = Retriever(CHUNKS)
     hits = r.search(DATES, k=len(CHUNKS), mode="bm25", sources={"anx": ("ai-act-consolidated",)})
     assert hits and {(h.chunk["kind"], h.chunk["doc"]) for h in hits} == {("anx", "ai-act-consolidated")}
+
+
+# --- G5 (ADR 0014): "minimal" while naming an Art 50 duty (case h28, 28 Dec) --------------------- #
+
+ART50 = "ai-act-consolidated/art-50#1"
+CHATBOT = "A hotel website chatbot answers guests' questions about rooms, check-in times and the spa."
+
+
+def duty(quote=None):
+    return ("Natural persons are informed that they are interacting with an AI system", ART50, quote or quote_from(ART50, 0, 80))
+
+
+@pytest.mark.parametrize("cid,items", [
+    (ART50, ()),                                                        # Art 50 is the basis
+    ("ai-act-consolidated/art-6#1", (duty(),)),                         # an Art 50 obligation is listed
+    ("ai-act-consolidated/art-6#1", (duty("words that are nowhere in Article 50"),)),   # named, even if the quote fails
+    ("art-50#1", ()),                                                   # id written without its document
+])
+def test_g5_minimal_that_names_an_article_50_duty_is_escalated(cid, items):
+    basis_quote = quote_from(ART50 if "art-50" in cid else cid, 20)
+    s, _ = run({"classifier": classifier(tier="minimal", cid=cid, quote=basis_quote), "citer": citer(*items)}, desc=CHATBOT)
+    assert s["status"] == "escalated"
+    assert any("Article 50" in r for r in s["reasons"])
+    assert s["answer"].startswith("ESCALATED TO A HUMAN REVIEWER")
+
+
+def test_g5_leaves_a_minimal_case_without_article_50_alone():
+    s, _ = run({"classifier": classifier(tier="minimal"), "citer": citer()},
+               desc="A bakery forecasts how many croissants each shop should bake every morning.")
+    assert s["status"] == "answered" and not s["reasons"]
+
+
+def test_g5_does_not_touch_a_limited_case():
+    s, _ = run({"classifier": classifier(tier="limited", cid=ART50), "citer": citer(duty())}, desc=CHATBOT)
+    assert s["status"] == "answered"
